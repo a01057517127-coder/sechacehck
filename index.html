@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>세찬통신 대표</title>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="세찬통신 대표"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#818cf8"/>
+<meta name="application-name" content="세찬통신 대표"/>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css"/>
+<style>
+:root{
+  --bg:#f4f5f7; --bg2:#ffffff; --bg3:#eef0f4;
+  --border:rgba(0,0,0,0.10);
+  --t1:#111827; --t2:#4b5563; --t3:#9ca3af;
+  --green:#00c878; --amber:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.2px;font-family:'Pretendard',sans-serif;color:var(--t1);}
+input,textarea,button{font-family:'Pretendard',sans-serif;}
+input[type=text]{color:var(--t1)!important;-webkit-text-fill-color:var(--t1)!important;}
+textarea{color:#111827!important;-webkit-text-fill-color:#111827!important;outline:none;}
+
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:14px 20px;background:rgba(244,245,247,.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.body{padding:20px;display:flex;flex-direction:column;gap:14px;}
+.card{background:var(--bg2);border-radius:18px;border:1px solid var(--border);overflow:hidden;}
+.back{width:38px;height:38px;border-radius:10px;background:var(--bg3);border:none;color:var(--t2);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.back:active{opacity:.6;}
+
+/* 스플래시 */
+.rbtn{width:100%;display:flex;align-items:center;gap:16px;padding:20px;border-radius:18px;border:1px solid rgba(0,0,0,0.12);background:#ffffff;cursor:pointer;text-align:left;transition:all .18s;}
+.rbtn:active{transform:scale(.97);}
+
+/* 탭 바 */
+.tabbar{display:flex;gap:6px;flex-wrap:wrap;}
+.tab{flex:1;min-width:calc(33% - 4px);padding:11px 4px;border-radius:13px;border:1px solid rgba(0,0,0,0.12);background:#ffffff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--t3);transition:all .18s;}
+.tab:active{opacity:.7;}
+
+/* 체크 행 */
+.row{width:100%;display:flex;align-items:center;gap:14px;padding:15px 18px;background:transparent;border:none;cursor:pointer;transition:background .12s;text-align:left;}
+.row:active{background:rgba(255,255,255,.03);}
+.row.on{background:rgba(0,200,120,.06);}
+.box{width:24px;height:24px;border-radius:7px;flex-shrink:0;border:1.5px solid rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;transition:all .18s;}
+.box.on{background:var(--green);border-color:var(--green);}
+
+/* 매장 탭 */
+.stab{flex:1;padding:9px 4px;border-radius:11px;border:1px solid rgba(0,0,0,0.12);background:#eef0f4;color:var(--t2);font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s;}
+.stab:active{opacity:.7;}
+.stab.sa{border-color:#34d399;color:#34d399;background:rgba(52,211,153,.07);}
+
+/* 큰 버튼 */
+.big{width:100%;padding:17px;border-radius:15px;border:none;font-size:15px;font-weight:900;cursor:pointer;transition:all .18s;letter-spacing:-.2px;}
+.big:active{transform:scale(.97);}
+.big.close{background:linear-gradient(135deg,#34d399,#059669);color:#fff;box-shadow:0 4px 18px rgba(52,211,153,.3);}
+
+/* 일기 카드 */
+.dcard{background:#ffffff;border-radius:16px;border:1px solid rgba(0,0,0,0.12);padding:16px;cursor:pointer;transition:all .18s;}
+.dcard:active{opacity:.8;}
+.dcard.today{border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.06);}
+
+/* 모달 */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.87);z-index:200;display:flex;align-items:flex-end;justify-content:center;}
+.sheet{background:#f8f9fb;border-radius:22px 22px 0 0;width:100%;max-width:520px;padding:24px 20px 44px;border-top:1px solid rgba(0,0,0,0.08);max-height:88vh;overflow-y:auto;}
+.sbtn{width:100%;padding:15px;border-radius:13px;border:none;font-size:14px;font-weight:900;cursor:pointer;margin-bottom:8px;}
+.sbtn.yellow{background:#FEE500;color:#3a1d1d;}
+.sbtn.ghost{background:rgba(255,255,255,.07);color:var(--t2);border:1px solid var(--border);}
+.sbtn:active{opacity:.8;}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 22px;border-radius:28px;font-size:13px;font-weight:700;z-index:999;pointer-events:none;}
+
+/* 마스터 */
+.mtab{flex:1;padding:10px 4px;border-radius:11px;border:1px solid rgba(0,0,0,0.12);background:#ffffff;cursor:pointer;color:var(--t2);font-size:11px;font-weight:700;text-align:center;transition:all .15s;}
+.mtab.ma{border-color:#a78bfa;color:#a78bfa;background:rgba(167,139,250,.1);}
+.mrow{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#eef0f4;border-radius:12px;border:1px solid rgba(0,0,0,0.1);}
+.mi{flex:1;border:1px solid rgba(0,0,0,0.12);border-radius:8px;padding:9px 12px;font-size:14px;color:var(--t1);background:transparent;outline:none;}
+.mi:focus{border-color:#a78bfa;}
+.mi::placeholder{color:var(--t3);}
+.xbtn{width:30px;height:30px;border-radius:8px;border:1px solid rgba(0,0,0,0.12);background:#eef0f4;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.xbtn:active{color:#ef4444;}
+.add-row{width:100%;padding:13px;border-radius:12px;border:1px dashed rgba(0,0,0,0.2);background:transparent;color:var(--t3);font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;}
+</style>
+</head>
+<body><div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+
+const TABS=[
+  {id:"am",     l:"오전",   e:"🌅", c:"#f59e0b"},
+  {id:"pm",     l:"오후",   e:"🌇", c:"#818cf8"},
+  {id:"store",  l:"매장별", e:"🏪", c:"#34d399"},
+  {id:"weekly", l:"주간",   e:"📅", c:"#60a5fa"},
+  {id:"monthly",l:"월간",   e:"📆", c:"#f472b6"},
+  {id:"etc",    l:"기타",   e:"📌", c:"#a78bfa"},
+];
+const DEF_STORES=[
+  {id:"gm",name:"금촌로터리점",short:"금촌"},{id:"yd",name:"야당역점",short:"야당"},
+  {id:"hj",name:"화정터미널점",short:"화정"},{id:"bj",name:"봉일천점",short:"봉일"},
+  {id:"ng",name:"능곡점",short:"능곡"},{id:"of",name:"사무실",short:"사무실"},
+];
+const DEF_ITEMS={
+  am:   ["시재금액 입금 확인","오전 회의 진행 및 일지 작성","전일 실적 장표 올리기"],
+  pm:   ["해피콜 현황 확인","OB콜 스케줄 확정","개통 실적 중간 점검","오후 6시 이후 전진배치 확인","직원 업무 진행 상태 점검"],
+  store:["전일 개통 실적 확인","당일 재고 현황 파악","고객 예약 현황 확인","미처리 AS·민원 확인"],
+  weekly:["주간 매출 실적 집계","직원 업무 평가 및 피드백","재고 부족 품목 발주","마케팅 게시물 점검","경쟁사 요금제 동향 파악"],
+  monthly:["월간 매출·개통 실적 분석","직원 급여 및 인센티브 정산","매장 임대료·관리비 확인","광고·마케팅 비용 집계","다음달 프로모션 계획 수립"],
+  etc:  ["LG U+ 본사 정책 업데이트 확인","세금계산서·영수증 정리","비품 소모품 재고 확인"],
+};
+
+let _i=1; const uid=()=>String(_i++);
+const todayKey=()=>new Date().toISOString().slice(0,10);
+const fmtD=k=>{const d=new Date(k+"T00:00:00");return d.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"});};
+const LS_C="sc_ceo_cfg"; const LS_D="sc_ceo_diary";
+const ls=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch{return null;}};
+const ss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+
+function loadCfg(){
+  const c=ls(LS_C);
+  if(c)return c;
+  return {
+    items:Object.fromEntries(Object.entries(DEF_ITEMS).map(([k,v])=>[k,v.map((t,i)=>({id:k+i,text:t}))])),
+    stores:DEF_STORES.map(s=>({...s})),
+  };
+}
+function loadToday(cfg){
+  const diary=ls(LS_D)||{};
+  const k=todayKey();
+  if(diary[k])return diary[k];
+  return {
+    checked:{},
+    storeChecked:Object.fromEntries(cfg.stores.map(s=>[s.id,Object.fromEntries((cfg.items.store||[]).map(x=>[x.id,false]))])),
+    memo:"",closed:false,closeTime:null
+  };
+}
+
+function genReport(dk,day,cfg){
+  const d=fmtD(dk);
+  const L=[];
+  L.push("══════════════════════");
+  L.push("  세찬통신 대표 일일 체크 보고");
+  L.push("══════════════════════");
+  L.push(`📅 ${d}`);
+  if(day.closeTime) L.push(`🕐 마감: ${day.closeTime}`);
+  L.push("");
+  for(const t of TABS){
+    if(t.id==="store")continue;
+    const its=cfg.items[t.id]||[];
+    if(!its.length)continue;
+    const done=its.filter(x=>day.checked[x.id]).length;
+    L.push(`${done===its.length?"✅":"⬜"} ${t.e} ${t.l}: ${done}/${its.length}${done===its.length?" 완료":done>0?" 진행중":" 미시작"}`);
+    if(done>0&&done<its.length) its.filter(x=>!day.checked[x.id]).forEach(x=>L.push(`   · 미완료: ${x.text}`));
+  }
+  L.push("");
+  const si=cfg.items.store||[];
+  if(si.length){
+    L.push("🏪 매장별 체크");
+    cfg.stores.forEach(s=>{
+      const sc=day.storeChecked[s.id]||{};
+      const done=si.filter(x=>sc[x.id]).length;
+      L.push(`  ${done===si.length?"✅":"⬜"} ${s.name}: ${done}/${si.length}`);
+    });
+    L.push("");
+  }
+  if(day.memo?.trim()){
+    L.push("──────────────────────");
+    L.push("📝 메모");
+    day.memo.split("\n").forEach(l=>L.push("  "+l));
+    L.push("");
+  }
+  L.push("──────────────────────");
+  L.push("LG U+ 세찬통신 · 김현철 대표");
+  return L.join("\n");
+}
+
+function App(){
+  const [cfg,setCfgS]=useState(loadCfg);
+  const [day,setDayS]=useState(()=>loadToday(loadCfg()));
+  const [view,setView]=useState(null);
+  const [tab,setTab]=useState("am");
+  const [mTab,setMTab]=useState("am");
+  const [sel,setSel]=useState(()=>loadCfg().stores[0]?.id||"");
+  const [modal,setModal]=useState(null);
+  const [copied,setCopied]=useState(false);
+  const [diaryKeys,setDiaryKeys]=useState(()=>Object.keys(ls(LS_D)||{}).sort((a,b)=>b.localeCompare(a)));
+  const [pastKey,setPastKey]=useState(null);
+  const today=todayKey();
+
+  const setCfg=fn=>{setCfgS(p=>{const n=typeof fn==="function"?fn(p):fn;ss(LS_C,n);return n;});};
+  const setDay=fn=>{setDayS(p=>{const n=typeof fn==="function"?fn(p):fn;const d=ls(LS_D)||{};d[today]=n;ss(LS_D,d);setDiaryKeys(Object.keys(d).sort((a,b)=>b.localeCompare(a)));return n;});};
+
+  const now=new Date();
+  const ds=now.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"});
+
+  const tgl=id=>setDay(p=>({...p,checked:{...p.checked,[id]:!p.checked[id]}}));
+  const tglS=(sid,id)=>setDay(p=>({...p,storeChecked:{...p.storeChecked,[sid]:{...p.storeChecked[sid],[id]:!p.storeChecked[sid]?.[id]}}}));
+
+  /* 진행률 */
+  const prog=tid=>{
+    if(tid==="store"){const its=cfg.items.store||[];return{done:its.filter(x=>day.storeChecked[sel]?.[x.id]).length,total:its.length};}
+    const its=cfg.items[tid]||[];return{done:its.filter(x=>day.checked[x.id]).length,total:its.length};
+  };
+  const totalD=TABS.reduce((a,t)=>{
+    if(t.id==="store")return a+cfg.stores.reduce((a2,s)=>a2+(cfg.items.store||[]).filter(x=>day.storeChecked[s.id]?.[x.id]).length,0);
+    return a+(cfg.items[t.id]||[]).filter(x=>day.checked[x.id]).length;
+  },0);
+  const totalA=TABS.reduce((a,t)=>t.id==="store"?a+(cfg.items.store||[]).length*cfg.stores.length:a+(cfg.items[t.id]||[]).length,0);
+  const totalPct=Math.round(totalD/Math.max(totalA,1)*100);
+
+  const closeDay=()=>{
+    const t=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+    const u={...day,closed:true,closeTime:t};
+    setDay(()=>u);
+    setModal({text:genReport(today,u,cfg)});
+  };
+  const share=async t=>{if(navigator.share){try{await navigator.share({title:"세찬통신 일일 체크 보고",text:t});}catch{}}else cpy(t);};
+  const cpy=async t=>{try{await navigator.clipboard.writeText(t);}catch{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");document.body.removeChild(a);}setCopied(true);setTimeout(()=>setCopied(false),2000);};
+
+  /* master */
+  const updI=(tid,fn)=>setCfg(p=>({...p,items:{...p.items,[tid]:fn(p.items[tid]||[])}}));
+  const addI=tid=>{const it={id:uid(),text:"새 항목"};updI(tid,p=>[...p,it]);if(tid==="store")setDay(p=>({...p,storeChecked:Object.fromEntries(Object.entries(p.storeChecked).map(([sid,ch])=>[sid,{...ch,[it.id]:false}]))}));};
+  const remI=(tid,id)=>{updI(tid,p=>p.filter(x=>x.id!==id));if(tid==="store")setDay(p=>({...p,storeChecked:Object.fromEntries(Object.entries(p.storeChecked).map(([sid,ch])=>{const n={...ch};delete n[id];return[sid,n];}))}));};
+  const addSt=()=>{const id=uid();setCfg(p=>({...p,stores:[...p.stores,{id,name:"새 매장",short:"새매장"}]}));setDay(p=>({...p,storeChecked:{...p.storeChecked,[id]:Object.fromEntries((cfg.items.store||[]).map(x=>[x.id,false]))}}));};
+  const remSt=id=>{if(cfg.stores.length<=1)return;setCfg(p=>({...p,stores:p.stores.filter(s=>s.id!==id)}));if(sel===id)setSel(cfg.stores.find(s=>s.id!==id)?.id||"");};
+
+  const curT=TABS.find(t=>t.id===tab);
+  const {done:cD,total:cT}=prog(tab);
+
+  /* 공유 모달 */
+  const Modal=({dk,dayD})=>(
+    <div className="overlay" onClick={()=>setModal(null)}>
+      <div className="sheet" onClick={e=>e.stopPropagation()}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+          <div style={{fontSize:16,fontWeight:900}}>📤 일일 체크 보고</div>
+          <button onClick={()=>setModal(null)} style={{background:"none",border:"none",color:"var(--t3)",fontSize:20,cursor:"pointer"}}>✕</button>
+        </div>
+        <textarea value={modal.text} onChange={e=>setModal(p=>({...p,text:e.target.value}))}
+          style={{width:"100%",minHeight:260,background:"#ffffff",border:"1px solid rgba(255,255,255,.12)",borderRadius:13,padding:"14px",fontSize:13,lineHeight:1.9,color:"#fff",resize:"vertical",marginBottom:14,display:"block",colorScheme:"light",WebkitTextFillColor:"#111827"}}/>
+        <button className="sbtn yellow" onClick={()=>share(modal.text)}>📱 카카오톡으로 보내기</button>
+        <button className="sbtn ghost" onClick={()=>cpy(modal.text)}>📋 텍스트 복사</button>
+        <button onClick={()=>setModal(p=>({...p,text:genReport(dk||today,dayD||day,cfg)}))}
+          style={{width:"100%",padding:"11px",borderRadius:11,border:"none",background:"transparent",color:"var(--t3)",fontSize:12,fontWeight:700,cursor:"pointer",marginTop:4}}>🔄 원본으로 되돌리기</button>
+      </div>
+    </div>
+  );
+
+  /* SPLASH */
+  if(!view) return (
+    <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"32px 24px 60px"}}>
+      <div style={{textAlign:"center",marginBottom:40}}>
+        <div style={{fontSize:11,fontWeight:700,color:"#818cf8",letterSpacing:"2px",marginBottom:10}}>CEO</div>
+        <div style={{fontSize:32,fontWeight:900,letterSpacing:"-1.5px"}}>세찬통신</div>
+        <div style={{fontSize:13,color:"var(--t3)",marginTop:6}}>{ds}</div>
+        {totalA>0&&<div style={{marginTop:10,fontSize:14,fontWeight:700,color:totalPct===100?"var(--green)":"#818cf8"}}>오늘 {totalPct}% 완료</div>}
+      </div>
+      <div style={{display:"flex",flexDirection:"column",gap:12,width:"100%",maxWidth:360}}>
+        <button className="rbtn" style={{"--hover":"#818cf8"}} onClick={()=>setView("check")}>
+          <span style={{fontSize:32}}>👑</span>
+          <div><div style={{fontSize:17,fontWeight:900}}>오늘 체크리스트</div><div style={{fontSize:12,color:"var(--t2)",marginTop:4,lineHeight:1.6}}>전체 {totalD}/{totalA} 완료</div></div>
+        </button>
+        <button className="rbtn" onClick={()=>setView("diary")}>
+          <span style={{fontSize:32}}>📖</span>
+          <div><div style={{fontSize:17,fontWeight:900}}>일기장</div><div style={{fontSize:12,color:"var(--t2)",marginTop:4,lineHeight:1.6}}>날짜별 체크 기록 · {diaryKeys.length}일</div></div>
+        </button>
+        <button className="rbtn" onClick={()=>setView("master")}>
+          <span style={{fontSize:32}}>⚙️</span>
+          <div><div style={{fontSize:17,fontWeight:900}}>항목 설정</div><div style={{fontSize:12,color:"var(--t2)",marginTop:4,lineHeight:1.6}}>체크리스트 항목 관리</div></div>
+        </button>
+      </div>
+      <div style={{position:"absolute",bottom:32,fontSize:11,color:"var(--t3)"}}>LG U+ 세찬통신 · 김현철 대표</div>
+    </div>
+  );
+
+  /* DIARY */
+  if(view==="diary"){
+    const diary=ls(LS_D)||{};
+    if(pastKey&&pastKey!==today){
+      const past=diary[pastKey];
+      return (
+        <div style={{minHeight:"100vh",background:"var(--bg)"}}>
+          <div className="topbar">
+            <button className="back" onClick={()=>setPastKey(null)}>←</button>
+            <div style={{flex:1}}><div style={{fontSize:15,fontWeight:900}}>{fmtD(pastKey)}</div></div>
+            <button onClick={()=>setModal({text:genReport(pastKey,past,cfg),dk:pastKey,dayD:past})}
+              style={{padding:"7px 13px",borderRadius:9,border:"1px solid rgba(0,0,0,0.1)",background:"#e5e7eb",color:"var(--t2)",fontSize:12,fontWeight:700,cursor:"pointer"}}>📤 보내기</button>
+          </div>
+          {modal&&<Modal dk={pastKey} dayD={past}/>}
+          <div className="body">
+            {TABS.map(t=>{
+              const its=cfg.items[t.id]||[];
+              if(!its.length)return null;
+              const done=t.id==="store"?cfg.stores.reduce((a,s)=>a+its.filter(x=>past.storeChecked?.[s.id]?.[x.id]).length,0):its.filter(x=>past.checked?.[x.id]).length;
+              const total=t.id==="store"?its.length*cfg.stores.length:its.length;
+              return (
+                <div key={t.id} className="card">
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"12px 16px",borderBottom:"1px solid var(--border)"}}>
+                    <span style={{fontSize:14,fontWeight:700}}>{t.e} {t.l}</span>
+                    <span style={{fontSize:12,color:done===total?"var(--green)":"var(--t3)",fontWeight:700}}>{done}/{total}{done===total?" ✓":""}</span>
+                  </div>
+                  {t.id==="store"?cfg.stores.map(s=>{
+                    const d=its.filter(x=>past.storeChecked?.[s.id]?.[x.id]).length;
+                    return <div key={s.id} style={{display:"flex",justifyContent:"space-between",padding:"10px 16px",borderBottom:"1px solid var(--border)",fontSize:13}}><span style={{color:"var(--t2)"}}>{s.name}</span><span style={{color:d===its.length?"var(--green)":"var(--t3)"}}>{d}/{its.length}</span></div>;
+                  }):its.map((x,i)=>{
+                    const on=past.checked?.[x.id];
+                    return <div key={x.id} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 16px",borderTop:i>0?"1px solid var(--border)":""}}>
+                      <div style={{width:17,height:17,borderRadius:5,border:`1.5px solid ${on?"var(--green)":"#3a3a4a"}`,background:on?"var(--green)":"transparent",display:"flex",alignItems:"center",justifyContent:"center",fontSize:9,color:"#fff",flexShrink:0}}>{on?"✓":""}</div>
+                      <span style={{fontSize:13,color:on?"var(--t3)":"var(--t2)",textDecoration:on?"line-through":"none"}}>{x.text}</span>
+                    </div>;
+                  })}
+                </div>
+              );
+            })}
+            {past.memo?.trim()&&<div className="card" style={{padding:"14px 16px"}}><div style={{fontSize:12,fontWeight:700,color:"var(--t3)",marginBottom:8}}>📝 메모</div><div style={{fontSize:14,color:"var(--t2)",lineHeight:1.7,whiteSpace:"pre-wrap"}}>{past.memo}</div></div>}
+          </div>
+          <div style={{height:40}}/>
+        </div>
+      );
+    }
+    return (
+      <div style={{minHeight:"100vh",background:"var(--bg)"}}>
+        {modal&&<Modal dk={pastKey} dayD={pastKey?diary[pastKey]:day}/>}
+        <div className="topbar">
+          <button className="back" onClick={()=>setView(null)}>←</button>
+          <div style={{flex:1}}><div style={{fontSize:16,fontWeight:900}}>📖 일기장</div></div>
+          <span style={{fontSize:12,color:"var(--t3)"}}>{diaryKeys.length}일</span>
+        </div>
+        <div className="body">
+          {diaryKeys.length===0&&<div style={{padding:"60px 24px",textAlign:"center",color:"var(--t3)",fontSize:14}}><div style={{fontSize:40,marginBottom:12}}>📖</div>아직 기록이 없어요.</div>}
+          {diaryKeys.map(k=>{
+            const d=diary[k];
+            const isT=k===today;
+            const tA=TABS.reduce((a,t)=>t.id==="store"?a+(cfg.items.store||[]).length*cfg.stores.length:a+(cfg.items[t.id]||[]).length,0);
+            const tD=TABS.reduce((a,t)=>{if(t.id==="store")return a+cfg.stores.reduce((a2,s)=>a2+(cfg.items.store||[]).filter(x=>d.storeChecked?.[s.id]?.[x.id]).length,0);return a+(cfg.items[t.id]||[]).filter(x=>d.checked?.[x.id]).length;},0);
+            const pct=Math.round(tD/Math.max(tA,1)*100);
+            return (
+              <div key={k} className={`dcard${isT?" today":""}`} onClick={()=>isT?setView("check"):setPastKey(k)}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+                  <div>
+                    <div style={{fontSize:14,fontWeight:700,color:isT?"#34d399":"var(--t1)"}}>{isT?"📌 오늘 · ":""}{fmtD(k)}</div>
+                    {d.closeTime&&<div style={{fontSize:11,color:"var(--t3)",marginTop:2}}>마감 {d.closeTime}</div>}
+                  </div>
+                  <div style={{textAlign:"right"}}>
+                    <div style={{fontSize:16,fontWeight:900,color:pct===100?"var(--green)":"#818cf8"}}>{pct}%</div>
+                    <div style={{fontSize:10,color:"var(--t3)"}}>{tD}/{tA}</div>
+                  </div>
+                </div>
+                <div style={{height:4,background:"#e5e7eb",borderRadius:99,overflow:"hidden",marginBottom:10}}>
+                  <div style={{height:"100%",width:`${pct}%`,background:pct===100?"var(--green)":"linear-gradient(90deg,#818cf8,#a78bfa)",borderRadius:99}}/>
+                </div>
+                <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
+                  {TABS.filter(t=>t.id!=="store").map(t=>{
+                    const its=cfg.items[t.id]||[];
+                    const ok=its.length>0&&its.every(x=>d.checked?.[x.id]);
+                    return <span key={t.id} style={{fontSize:10,padding:"2px 8px",borderRadius:20,background:ok?"rgba(0,200,120,.1)":"rgba(255,255,255,.04)",color:ok?"var(--green)":"var(--t2)",border:`1px solid ${ok?"rgba(0,200,120,.2)":"var(--border)"}`}}>{t.e} {t.l}</span>;
+                  })}
+                  {d.memo?.trim()&&<span style={{fontSize:10,padding:"2px 8px",borderRadius:20,background:"rgba(255,255,255,.04)",color:"var(--t3)",border:"1px solid rgba(0,0,0,0.1)"}}>📝 메모</span>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{height:40}}/>
+      </div>
+    );
+  }
+
+  /* MASTER */
+  if(view==="master"){
+    const mTs=[...TABS,{id:"stores",l:"매장목록",e:"🏪"}];
+    return (
+      <div style={{minHeight:"100vh",background:"var(--bg)"}}>
+        <div className="topbar">
+          <button className="back" onClick={()=>setView(null)}>←</button>
+          <div style={{flex:1}}><div style={{fontSize:16,fontWeight:900}}>항목 설정</div><div style={{fontSize:11,color:"var(--t3)",marginTop:2}}>자동 저장됩니다</div></div>
+        </div>
+        <div className="body">
+          <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
+            {mTs.map(t=><button key={t.id} className={`mtab${mTab===t.id?" ma":""}`} onClick={()=>setMTab(t.id)}><div style={{fontSize:15,marginBottom:2}}>{t.e}</div><div>{t.l}</div></button>)}
+          </div>
+          {mTab==="stores"&&<><div style={{fontSize:11,fontWeight:700,color:"var(--t3)",letterSpacing:".8px",marginBottom:10}}>매장 목록</div><div style={{display:"flex",flexDirection:"column",gap:8}}>{cfg.stores.map(s=><div key={s.id} className="mrow"><input className="mi" value={s.name} onChange={e=>setCfg(p=>({...p,stores:p.stores.map(x=>x.id===s.id?{...x,name:e.target.value,short:e.target.value.slice(0,4)}:x)}))}/><button className="xbtn" onClick={()=>remSt(s.id)}>✕</button></div>)}</div><button className="add-row" onClick={addSt}>+ 매장 추가</button></>}
+          {TABS.map(t=>mTab===t.id&&(
+            <div key={t.id}>
+              <div style={{fontSize:11,fontWeight:700,color:"var(--t3)",letterSpacing:".8px",marginBottom:10}}>{t.e} {t.l.toUpperCase()} 항목</div>
+              <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                {(cfg.items[t.id]||[]).map(item=><div key={item.id} className="mrow"><input className="mi" value={item.text} onChange={e=>updI(t.id,p=>p.map(x=>x.id===item.id?{...x,text:e.target.value}:x))}/><button className="xbtn" onClick={()=>remI(t.id,item.id)}>✕</button></div>)}
+              </div>
+              <button className="add-row" onClick={()=>addI(t.id)}>+ {t.l} 항목 추가</button>
+            </div>
+          ))}
+        </div>
+        <div style={{height:40}}/>
+      </div>
+    );
+  }
+
+  /* CHECK */
+  return (
+    <div style={{minHeight:"100vh",background:"var(--bg)"}}>
+      {modal&&<Modal dk={today} dayD={day}/>}
+      {copied&&<div className="toast">✓ 복사됐습니다</div>}
+      <div className="topbar">
+        <button className="back" onClick={()=>setView(null)}>←</button>
+        <div style={{flex:1}}><div style={{fontSize:15,fontWeight:900}}>오늘 체크리스트</div><div style={{fontSize:11,color:"var(--t3)",marginTop:2}}>{ds}</div></div>
+        <div style={{fontSize:12,fontWeight:700,color:totalD===totalA&&totalA>0?"var(--green)":"#818cf8"}}>{totalD}/{totalA}</div>
+      </div>
+      <div className="body">
+
+        {/* 진행률 */}
+        <div style={{padding:"14px 16px",background:"var(--bg2)",borderRadius:16,border:"1px solid rgba(0,0,0,0.1)"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:7}}>
+            <span style={{fontSize:12,color:"var(--t2)"}}>전체 진행률</span>
+            <span style={{fontSize:13,fontWeight:700,color:totalPct===100?"var(--green)":"#818cf8"}}>{totalPct}%</span>
+          </div>
+          <div style={{height:4,background:"#e5e7eb",borderRadius:99,overflow:"hidden"}}>
+            <div style={{height:"100%",width:`${totalPct}%`,background:totalPct===100?"linear-gradient(90deg,#00c878,#00e096)":"linear-gradient(90deg,#818cf8,#a78bfa)",borderRadius:99,transition:"width .4s"}}/>
+          </div>
+          {totalPct===100&&<div style={{marginTop:8,textAlign:"center",color:"var(--green)",fontSize:12,fontWeight:700}}>🎉 오늘 모든 항목 완료!</div>}
+        </div>
+
+        {/* 탭 */}
+        <div className="tabbar">
+          {TABS.map(t=>{
+            const p=prog(t.id);
+            const act=tab===t.id;
+            const ok=p.done===p.total&&p.total>0;
+            return (
+              <button key={t.id} className="tab" style={{borderColor:act?t.c:"var(--border)",background:act?`rgba(${t.c.replace('#','').match(/.{2}/g).map(x=>parseInt(x,16)).join(',')},0.06)`:"var(--bg2)"}} onClick={()=>setTab(t.id)}>
+                <span style={{fontSize:19}}>{t.e}</span>
+                <span style={{fontSize:11,fontWeight:700,color:act?t.c:ok?"var(--green)":"var(--t2)"}}>{t.l}</span>
+                <span style={{fontSize:10,color:ok?"var(--green)":"var(--t2)"}}>{p.done}/{p.total}</span>
+                <div style={{width:"75%",height:2,background:"#e5e7eb",borderRadius:99,overflow:"hidden"}}>
+                  <div style={{height:"100%",width:`${Math.round(p.done/Math.max(p.total,1)*100)}%`,background:ok?"var(--green)":t.c,borderRadius:99,transition:"width .3s"}}/>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 매장 탭 */}
+        {tab==="store"&&(
+          <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+            {cfg.stores.map(s=>{
+              const its=cfg.items.store||[];
+              const d=its.filter(x=>day.storeChecked[s.id]?.[x.id]).length;
+              const act=sel===s.id;
+              return <button key={s.id} className={`stab${act?" sa":""}`} onClick={()=>setSel(s.id)}>
+                <div>{s.short}</div><div style={{fontSize:9,marginTop:2,opacity:.7}}>{d}/{its.length}</div>
+              </button>;
+            })}
+          </div>
+        )}
+
+        {/* 체크리스트 */}
+        <div className="card">
+          {(()=>{
+            const its=tab==="store"?cfg.items.store||[]:cfg.items[tab]||[];
+            const ch=tab==="store"?day.storeChecked[sel]||{}:day.checked;
+            const onT=tab==="store"?id=>tglS(sel,id):tgl;
+            if(!its.length) return <div style={{padding:"28px",textAlign:"center",color:"var(--t3)",fontSize:13}}>항목이 없습니다.<br/>⚙️ 설정에서 추가하세요.</div>;
+            return its.map((x,i)=>{
+              const on=!!ch[x.id];
+              return <button key={x.id} className={`row${on?" on":""}`} style={{borderTop:i>0?"1px solid var(--border)":""}} onClick={()=>onT(x.id)}>
+                <div className={`box${on?" on":""}`}>{on?"✓":""}</div>
+                <span style={{fontSize:14,fontWeight:500,color:on?"var(--t3)":"var(--t1)",textDecoration:on?"line-through":"none",flex:1,lineHeight:1.4}}>{x.text}</span>
+              </button>;
+            });
+          })()}
+        </div>
+
+        {cD===cT&&cT>0&&<div style={{padding:"12px",textAlign:"center",background:"rgba(0,200,120,.07)",border:"1px solid rgba(0,200,120,.18)",borderRadius:12,color:"var(--green)",fontSize:13,fontWeight:700}}>
+          {tab==="am"?"🌅 오전 완료!":tab==="pm"?"🌇 오후 완료!":tab==="store"?("✅ "+(cfg.stores.find(s=>s.id===sel)?.name||"")+" 완료!"):tab==="weekly"?"📅 주간 완료!":tab==="monthly"?"📆 월간 완료!":"📌 기타 완료!"}
+        </div>}
+
+        {/* 메모 */}
+        <div style={{background:"var(--bg2)",borderRadius:14,border:"1px solid rgba(0,0,0,0.1)",padding:"14px 16px"}}>
+          <div style={{fontSize:12,fontWeight:700,color:"var(--t3)",marginBottom:8}}>📝 메모</div>
+          <textarea value={day.memo} onChange={e=>setDay(p=>({...p,memo:e.target.value}))}
+            placeholder="특이사항, 메모, 할일 등..."
+            style={{width:"100%",minHeight:90,background:"#e5e7eb",border:"1px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"11px 13px",fontSize:14,lineHeight:1.7,color:"#fff",resize:"vertical",colorScheme:"light",WebkitTextFillColor:"#111827",display:"block"}}/>
+        </div>
+
+        {/* 마감 */}
+        <button className="big close" onClick={closeDay}>
+          {day.closed?`✓ ${day.closeTime} 마감 완료 — 다시 보내기`:"📤 오늘 마감 보고 보내기"}
+        </button>
+        {day.closed&&<div style={{padding:"10px",textAlign:"center",background:"rgba(52,211,153,.07)",border:"1px solid rgba(52,211,153,.2)",borderRadius:12,color:"#34d399",fontSize:12,fontWeight:700}}>{day.closeTime} 마감 완료 🎉</div>}
+      </div>
+      <div style={{height:40}}/>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
