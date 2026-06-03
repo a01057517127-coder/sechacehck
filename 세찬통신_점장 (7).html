@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>세찬통신 점장</title>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="세찬통신 점장"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#60a5fa"/>
+<meta name="application-name" content="세찬통신 점장"/>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css"/>
+<style>
+:root{
+  --bg:#f4f5f7; --bg2:#ffffff; --bg3:#eef0f4;
+  --border:rgba(0,0,0,0.10);
+  --t1:#111827; --t2:#4b5563; --t3:#9ca3af;
+  --green:#00c878; --amber:#f59e0b; --blue:#60a5fa; --purple:#a78bfa;
+  --red:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.2px;font-family:'Pretendard',sans-serif;color:var(--t1);}
+input,textarea,button{font-family:'Pretendard',sans-serif;}
+input[type=text],input[type=number]{color:#111827!important;-webkit-text-fill-color:#111827!important;background:transparent;outline:none;}
+textarea{color:#111827!important;-webkit-text-fill-color:#111827!important;outline:none;}
+
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:14px 20px;background:rgba(244,245,247,.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.body{padding:20px;display:flex;flex-direction:column;gap:14px;}
+.card{background:var(--bg2);border-radius:18px;border:1px solid var(--border);overflow:hidden;}
+.back{width:38px;height:38px;border-radius:10px;background:var(--bg3);border:none;color:var(--t2);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.back:active{opacity:.6;}
+
+/* 스플래시 */
+.rbtn{width:100%;display:flex;align-items:center;gap:16px;padding:20px;border-radius:18px;border:1px solid rgba(0,0,0,0.12);background:#ffffff;cursor:pointer;text-align:left;transition:all .18s;}
+.rbtn:active{transform:scale(.97);}
+
+/* 매장 선택 */
+.storebtn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-radius:14px;border:1px solid rgba(0,0,0,0.12);background:#ffffff;cursor:pointer;transition:all .18s;}
+.storebtn:active{opacity:.7;}
+.storebtn.sel{border-color:var(--blue);background:rgba(96,165,250,.08);}
+
+/* 카테고리 탭 */
+.cattab{flex:1;padding:11px 4px;border-radius:13px;border:1px solid rgba(0,0,0,0.12);background:#ffffff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--t2);transition:all .18s;}
+.cattab:active{opacity:.7;}
+
+/* 체크 행 */
+.row{width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;background:transparent;border:none;cursor:pointer;transition:background .12s;text-align:left;}
+.row:active{background:rgba(255,255,255,.05);}
+.row.on{background:rgba(0,200,120,.06);}
+.box{width:24px;height:24px;border-radius:7px;flex-shrink:0;border:1.5px solid rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;transition:all .18s;}
+.box.on{background:var(--green);border-color:var(--green);}
+
+/* 실적 입력 */
+.num-input{background:var(--bg3);border:1px solid rgba(0,0,0,0.12);border-radius:10px;padding:10px 14px;font-size:20px;font-weight:900;color:var(--t1);width:100%;text-align:right;outline:none;}
+.num-input:focus{border-color:var(--blue);}
+.num-input::placeholder{color:var(--t3);font-weight:400;font-size:15px;}
+
+/* 큰 버튼 */
+.big{width:100%;padding:17px;border-radius:15px;border:none;font-size:15px;font-weight:900;cursor:pointer;transition:all .18s;letter-spacing:-.2px;}
+.big:active{transform:scale(.97);}
+.big.blue{background:linear-gradient(135deg,#60a5fa,#3b82f6);color:#fff;box-shadow:0 4px 18px rgba(96,165,250,.35);}
+.big.green{background:linear-gradient(135deg,#00c878,#009a5c);color:#fff;box-shadow:0 4px 18px rgba(0,200,120,.35);}
+.big.dim{background:#eef0f4;color:var(--t2);border:1px solid rgba(0,0,0,0.12);}
+
+/* 모달 */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.87);z-index:200;display:flex;align-items:flex-end;justify-content:center;}
+.sheet{background:#f8f9fb;border-radius:22px 22px 0 0;width:100%;max-width:520px;padding:24px 20px 44px;border-top:1px solid rgba(0,0,0,0.08);max-height:88vh;overflow-y:auto;}
+.sbtn{width:100%;padding:15px;border-radius:13px;border:none;font-size:14px;font-weight:900;cursor:pointer;margin-bottom:8px;}
+.sbtn.yellow{background:#FEE500;color:#3a1d1d;}
+.sbtn.ghost{background:rgba(255,255,255,.1);color:var(--t1);border:1px solid rgba(0,0,0,0.12);}
+.sbtn:active{opacity:.8;}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 22px;border-radius:28px;font-size:13px;font-weight:700;z-index:999;pointer-events:none;}
+
+/* 마스터 */
+.mtab{flex:1;padding:10px 4px;border-radius:11px;border:1px solid rgba(0,0,0,0.12);background:#ffffff;cursor:pointer;color:var(--t2);font-size:11px;font-weight:700;text-align:center;transition:all .15s;}
+.mtab.ma{border-color:var(--purple);color:var(--purple);background:rgba(167,139,250,.1);}
+.mrow{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#eef0f4;border-radius:12px;border:1px solid rgba(0,0,0,0.1);}
+.mi{flex:1;border:1px solid rgba(0,0,0,0.12);border-radius:8px;padding:9px 12px;font-size:14px;color:var(--t1);}
+.mi:focus{border-color:var(--purple);}
+.mi::placeholder{color:var(--t3);}
+.xbtn{width:30px;height:30px;border-radius:8px;border:1px solid rgba(0,0,0,0.12);background:#eef0f4;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.xbtn:active{color:var(--red);}
+.add-row{width:100%;padding:13px;border-radius:12px;border:1px dashed rgba(0,0,0,0.2);background:transparent;color:var(--t2);font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;}
+.add-row:active{background:rgba(255,255,255,.03);}
+</style>
+</head>
+<body><div id="root"></div>
+<script type="text/babel">
+const {useState}=React;
+
+/* ── 카테고리 정의 ── */
+const CATS=[
+  {id:"open",   l:"오픈 준비", e:"🌅", c:"#f59e0b"},
+  {id:"clean",  l:"청소",      e:"🧹", c:"#34d399"},
+  {id:"happy",  l:"해피콜",    e:"📞", c:"#60a5fa"},
+  {id:"ob",     l:"OB콜",      e:"📲", c:"#a78bfa"},
+  {id:"sales",  l:"판매 실적", e:"📊", c:"#f472b6"},
+  {id:"close",  l:"마감",      e:"🌙", c:"#818cf8"},
+];
+
+const DEF_STORES=[
+  {id:"gm",name:"금촌로터리점"},{id:"yd",name:"야당역점"},
+  {id:"hj",name:"화정터미널점"},{id:"bj",name:"봉일천점"},
+  {id:"ng",name:"능곡점"},{id:"of",name:"사무실"},
+];
+
+const DEF_ITEMS={
+  open:[
+    "매장 문 개방 및 조명 점등",
+    "간판·사이니지 전원 ON",
+    "냉난방기 가동",
+    "POS 단말기 부팅 확인",
+    "카드 단말기 연결 확인",
+    "전시폰 충전 및 작동 확인",
+    "시재금액 확인",
+  ],
+  clean:[
+    "CS석 청소",
+    "CS석 뒷쪽 청소",
+    "DP폰 진열대 청소",
+    "TV쪽 청소",
+    "창문 청소",
+    "문 청소",
+    "바닥코너 ① 청소",
+    "바닥코너 ② 청소",
+    "바닥코너 ③ 청소",
+    "바닥코너 ④ 청소",
+    "정수기·커피코너 청소",
+    "창고 정리",
+    "쓰레기통 비우기",
+  ],
+  happy:[
+    "D+1 해피콜 발신 완료",
+    "D+7 해피콜 발신 완료",
+    "D+30 해피콜 발신 완료",
+    "미응답 고객 재시도",
+    "해피콜 메모 U-CUBE 입력",
+  ],
+  ob:[
+    "OB콜 대상 리스트 확인",
+    "오전 OB콜 발신",
+    "오후 OB콜 발신",
+    "방문 스케줄 확정 및 캘린더 등록",
+    "미응답 고객 문자 발송",
+  ],
+  close:[
+    "당일 개통 서류 정리",
+    "재고 현황 마감 기록",
+    "시재 마감 및 입금 처리",
+    "전시폰 충전 연결",
+    "POS·PC 종료",
+    "냉난방기 OFF",
+    "간판·조명 소등",
+    "문단속 및 잠금 확인",
+  ],
+};
+
+/* 판매 실적 항목 */
+const SALES_ITEMS=[
+  {id:"s1",l:"신규 개통",    unit:"건"},
+  {id:"s2",l:"번호이동",     unit:"건"},
+  {id:"s3",l:"기기변경",     unit:"건"},
+  {id:"s4",l:"인터넷 가입",  unit:"건"},
+  {id:"s5",l:"TV 가입",      unit:"건"},
+  {id:"s6",l:"액세서리 판매",unit:"건"},
+];
+
+let _i=1; const uid=()=>String(_i++);
+const todayKey=()=>new Date().toISOString().slice(0,10);
+const fmtD=k=>{const d=new Date(k+"T00:00:00");return d.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"short"});};
+const LS_C="sc_store_cfg"; const LS_D="sc_store_diary";
+const ls=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch{return null;}};
+const ss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+
+function loadCfg(){
+  const c=ls(LS_C);
+  if(c)return c;
+  return {
+    stores:DEF_STORES.map(s=>({...s})),
+    items:Object.fromEntries(Object.entries(DEF_ITEMS).map(([k,v])=>[k,v.map((t,i)=>({id:k+i,text:t}))])),
+    salesItems:[...SALES_ITEMS],
+  };
+}
+function loadToday(cfg,storeId){
+  const diary=ls(LS_D)||{};
+  const k=todayKey()+"_"+storeId;
+  if(diary[k])return diary[k];
+  return {checked:{},sales:Object.fromEntries(cfg.salesItems.map(x=>[x.id,""])),memo:"",reported:false,reportTime:null};
+}
+
+function genReport(storeName,dk,day,cfg){
+  const now=new Date();
+  const d=fmtD(dk.split("_")[0]);
+  const t=now.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+  const L=[];
+  L.push("══════════════════════");
+  L.push("  세찬통신 점장 일일 보고");
+  L.push("══════════════════════");
+  L.push(`📍 ${storeName||""}`);
+  L.push(`📅 ${d}`);
+  L.push(`🕐 보고시각: ${t}`);
+  L.push("");
+
+  // 카테고리별
+  for(const cat of CATS){
+    if(cat.id==="sales")continue;
+    const its=cfg.items[cat.id]||[];
+    if(!its.length)continue;
+    const done=its.filter(x=>day.checked[x.id]).length;
+    const ok=done===its.length;
+    L.push(`${ok?"✅":"⬜"} ${cat.e} ${cat.l}: ${done}/${its.length}${ok?" 완료":""}`);
+    if(!ok&&done>0) its.filter(x=>!day.checked[x.id]).forEach(x=>{
+      const r=day.reasons?.[x.id];
+      L.push(`   · 미완료: ${x.text}${r?" (사유: "+r+")":""}`);
+    });
+  }
+
+  // 판매 실적
+  L.push("");
+  L.push("📊 판매 실적");
+  const totalSales=cfg.salesItems.reduce((a,x)=>a+(Number(day.sales[x.id])||0),0);
+  cfg.salesItems.forEach(x=>{
+    const v=day.sales[x.id]||0;
+    if(v) L.push(`   ${x.l}: ${v}${x.unit}`);
+  });
+  L.push(`   ──────────────`);
+  L.push(`   총 ${totalSales}건`);
+
+  if(day.memo?.trim()){
+    L.push("");
+    L.push("📝 메모");
+    day.memo.split("\n").forEach(l=>L.push("  "+l));
+  }
+  L.push("");
+  L.push("──────────────────────");
+  L.push("LG U+ 세찬통신");
+  return L.join("\n");
+}
+
+function App(){
+  const [cfg,setCfgS]=useState(loadCfg);
+  const [view,setView]=useState(null);
+  const [storeName,setStoreName]=useState(()=>ls("sc_store_name")||"");
+  const [storeInput,setStoreInput]=useState(()=>ls("sc_store_name")||"");
+  const [day,setDayS]=useState(null);
+  const [tab,setTab]=useState("open");
+  const [mTab,setMTab]=useState("items");
+  const [mCat,setMCat]=useState("open");
+  const [modal,setModal]=useState(null);
+  const [copied,setCopied]=useState(false);
+
+  const now=new Date();
+  const ds=now.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"});
+  const today=todayKey();
+
+  const setCfg=fn=>{setCfgS(p=>{const n=typeof fn==="function"?fn(p):fn;ss(LS_C,n);return n;});};
+  const storeKey=today+"_"+(storeName||"unknown");
+  const setDay=fn=>{setDayS(p=>{const n=typeof fn==="function"?fn(p):fn;const d=ls(LS_D)||{};d[storeKey]=n;ss(LS_D,d);return n;});};
+
+  const startCheck=()=>{
+    const name=storeInput.trim();
+    if(!name)return;
+    setStoreName(name);
+    ss("sc_store_name",name);
+    const d=ls(LS_D)||{};
+    const k=today+"_"+name;
+    setDayS(d[k]||{checked:{},reasons:{},sales:Object.fromEntries(cfg.salesItems.map(x=>[x.id,""])),memo:"",reported:false,reportTime:null});
+    setView("check");
+    setTab("open");
+  };
+
+  const tgl=id=>setDay(p=>({...p,checked:{...p.checked,[id]:!p.checked[id]}}));
+  const setReason=(id,v)=>setDay(p=>({...p,reasons:{...p.reasons,[id]:v}}));
+  const [openR,setOpenR]=useState({});
+  const tglR=id=>setOpenR(p=>({...p,[id]:!p[id]}));
+  const setSales=(id,v)=>setDay(p=>({...p,sales:{...p.sales,[id]:v}}));
+
+  /* 진행률 */
+  const prog=catId=>{
+    const its=cfg.items[catId]||[];
+    return {done:its.filter(x=>day?.checked[x.id]).length,total:its.length};
+  };
+  const totalSales=cfg.salesItems.reduce((a,x)=>a+(Number(day?.sales[x.id])||0),0);
+  const salesDone=cfg.salesItems.filter(x=>day?.sales[x.id]&&Number(day.sales[x.id])>0).length;
+  const totalDone=CATS.reduce((a,t)=>t.id==="sales"?a+salesDone:a+prog(t.id).done,0);
+  const totalAll =CATS.reduce((a,t)=>t.id==="sales"?a+cfg.salesItems.length:a+(cfg.items[t.id]||[]).length,0);
+  const totalPct =Math.round(totalDone/Math.max(totalAll,1)*100);
+
+  const openReport=()=>{if(!storeName||!day)return;setModal({text:genReport(storeName,storeKey,day,cfg)});};
+  const closeDay=()=>{
+    const t=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+    const u={...day,reported:true,reportTime:t};
+    setDay(()=>u);
+    setModal({text:genReport(storeName,storeKey,u,cfg)});
+  };
+  const share=async t=>{if(navigator.share){try{await navigator.share({title:"세찬통신 점장 보고",text:t});}catch{}}else cpy(t);};
+  const cpy=async t=>{try{await navigator.clipboard.writeText(t);}catch{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");document.body.removeChild(a);}setCopied(true);setTimeout(()=>setCopied(false),2000);};
+
+  /* master */
+  const updI=(cid,fn)=>setCfg(p=>({...p,items:{...p.items,[cid]:fn(p.items[cid]||[])}}));
+  const addI=cid=>updI(cid,p=>[...p,{id:uid(),text:"새 항목"}]);
+  const remI=(cid,id)=>updI(cid,p=>p.filter(x=>x.id!==id));
+  const addSI=()=>setCfg(p=>({...p,salesItems:[...p.salesItems,{id:uid(),l:"새 항목",unit:"건"}]}));
+  const remSI=id=>setCfg(p=>({...p,salesItems:p.salesItems.filter(x=>x.id!==id)}));
+
+  const curCat=CATS.find(t=>t.id===tab);
+  const curP=tab==="sales"?{done:salesDone,total:cfg.salesItems.length}:prog(tab);
+
+  /* ══ SPLASH ══ */
+  if(!view) return (
+    <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"32px 24px 60px"}}>
+      <div style={{textAlign:"center",marginBottom:40}}>
+        <div style={{fontSize:11,fontWeight:700,color:"var(--blue)",letterSpacing:"2px",marginBottom:10}}>STORE MANAGER</div>
+        <div style={{fontSize:32,fontWeight:900,letterSpacing:"-1.5px"}}>세찬통신</div>
+        <div style={{fontSize:13,color:"var(--t3)",marginTop:6}}>{ds}</div>
+      </div>
+      <div style={{display:"flex",flexDirection:"column",gap:12,width:"100%",maxWidth:360}}>
+        {/* 매장명 입력 */}
+        <div style={{background:"var(--bg2)",borderRadius:18,border:"1px solid rgba(0,0,0,0.1)",padding:"20px"}}>
+          <div style={{fontSize:13,fontWeight:700,color:"var(--t2)",marginBottom:10}}>📍 매장명</div>
+          <input
+            type="text"
+            value={storeInput}
+            onChange={e=>setStoreInput(e.target.value)}
+            onKeyDown={e=>e.key==="Enter"&&startCheck()}
+            placeholder="예: 금촌로터리점"
+            style={{width:"100%",background:"#e5e7eb",border:"1px solid rgba(0,0,0,0.1)",borderRadius:12,padding:"14px 16px",fontSize:18,fontWeight:700,color:"var(--t1)",outline:"none",marginBottom:14}}
+          />
+          <button
+            onClick={startCheck}
+            disabled={!storeInput.trim()}
+            style={{width:"100%",padding:"16px",borderRadius:13,border:"none",fontSize:15,fontWeight:900,cursor:storeInput.trim()?"pointer":"not-allowed",background:storeInput.trim()?"linear-gradient(135deg,#60a5fa,#3b82f6)":"var(--bg3)",color:storeInput.trim()?"#fff":"var(--t3)",boxShadow:storeInput.trim()?"0 4px 18px rgba(96,165,250,.3)":"none",transition:"all .18s"}}>
+            🏪 체크리스트 시작
+          </button>
+        </div>
+        <button className="rbtn" onClick={()=>setView("master")}>
+          <span style={{fontSize:32}}>⚙️</span>
+          <div><div style={{fontSize:17,fontWeight:900}}>항목 설정</div><div style={{fontSize:12,color:"var(--t2)",marginTop:4,lineHeight:1.6}}>체크 항목 추가·수정·삭제</div></div>
+        </button>
+      </div>
+      <div style={{position:"absolute",bottom:32,fontSize:11,color:"var(--t3)"}}>LG U+ 세찬통신 · 김현철 대표</div>
+    </div>
+  );
+
+  /* ══ MASTER ══ */
+  if(view==="master") return (
+    <div style={{minHeight:"100vh",background:"var(--bg)"}}>
+      <div className="topbar">
+        <button className="back" onClick={()=>setView(null)}>←</button>
+        <div style={{flex:1}}><div style={{fontSize:16,fontWeight:900}}>항목 설정</div><div style={{fontSize:11,color:"var(--t3)",marginTop:2}}>자동 저장</div></div>
+      </div>
+      <div className="body">
+        <div style={{display:"flex",gap:6}}>
+          {[{id:"items",l:"체크 항목",e:"✅"},{id:"sales",l:"판매 항목",e:"📊"}].map(t=>(
+            <button key={t.id} className={`mtab${mTab===t.id?" ma":""}`} onClick={()=>setMTab(t.id)}><div style={{fontSize:16,marginBottom:2}}>{t.e}</div><div>{t.l}</div></button>
+          ))}
+        </div>
+        {mTab==="items"&&(
+          <>
+            <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
+              {CATS.filter(c=>c.id!=="sales").map(c=>(
+                <button key={c.id} className={`mtab${mCat===c.id?" ma":""}`} onClick={()=>setMCat(c.id)}><div style={{fontSize:15,marginBottom:2}}>{c.e}</div><div>{c.l}</div></button>
+              ))}
+            </div>
+            <div style={{fontSize:11,fontWeight:700,color:"var(--t3)",letterSpacing:".8px"}}>{CATS.find(c=>c.id===mCat)?.e} {CATS.find(c=>c.id===mCat)?.l.toUpperCase()} 항목</div>
+            <div style={{display:"flex",flexDirection:"column",gap:8}}>
+              {(cfg.items[mCat]||[]).map(item=>(
+                <div key={item.id} className="mrow">
+                  <input className="mi" value={item.text} onChange={e=>updI(mCat,p=>p.map(x=>x.id===item.id?{...x,text:e.target.value}:x))}/>
+                  <button className="xbtn" onClick={()=>remI(mCat,item.id)}>✕</button>
+                </div>
+              ))}
+            </div>
+            <button className="add-row" onClick={()=>addI(mCat)}>+ 항목 추가</button>
+          </>
+        )}
+        {mTab==="sales"&&(
+          <>
+            <div style={{fontSize:11,fontWeight:700,color:"var(--t3)",letterSpacing:".8px"}}>📊 판매 실적 항목</div>
+            <div style={{display:"flex",flexDirection:"column",gap:8}}>
+              {cfg.salesItems.map(item=>(
+                <div key={item.id} className="mrow">
+                  <input className="mi" value={item.l} onChange={e=>setCfg(p=>({...p,salesItems:p.salesItems.map(x=>x.id===item.id?{...x,l:e.target.value}:x)}))}/> 
+                  <input className="mi" value={item.unit} onChange={e=>setCfg(p=>({...p,salesItems:p.salesItems.map(x=>x.id===item.id?{...x,unit:e.target.value}:x)}))} style={{maxWidth:50,textAlign:"center"}}/>
+                  <button className="xbtn" onClick={()=>remSI(item.id)}>✕</button>
+                </div>
+              ))}
+            </div>
+            <button className="add-row" onClick={addSI}>+ 판매 항목 추가</button>
+          </>
+        )}
+      </div>
+      <div style={{height:40}}/>
+    </div>
+  );
+
+  /* ══ CHECK ══ */
+  if(!day) return null;
+  return (
+    <div style={{minHeight:"100vh",background:"var(--bg)"}}>
+      {modal&&(
+        <div className="overlay" onClick={()=>setModal(null)}>
+          <div className="sheet" onClick={e=>e.stopPropagation()}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+              <div style={{fontSize:16,fontWeight:900}}>📤 팀장님께 보고</div>
+              <button onClick={()=>setModal(null)} style={{background:"none",border:"none",color:"var(--t3)",fontSize:20,cursor:"pointer"}}>✕</button>
+            </div>
+            <textarea value={modal.text} onChange={e=>setModal(p=>({...p,text:e.target.value}))}
+              style={{width:"100%",minHeight:280,background:"#ffffff",border:"1px solid rgba(255,255,255,.12)",borderRadius:13,padding:"14px",fontSize:13,lineHeight:1.9,color:"#fff",resize:"vertical",marginBottom:14,display:"block",colorScheme:"light",WebkitTextFillColor:"#111827"}}/>
+            <button className="sbtn yellow" onClick={()=>share(modal.text)}>📱 카카오톡으로 보내기</button>
+            <button className="sbtn ghost" onClick={()=>cpy(modal.text)}>📋 텍스트 복사</button>
+            <button onClick={()=>setModal(p=>({...p,text:genReport(storeName,storeKey,day,cfg)}))}
+              style={{width:"100%",padding:"11px",borderRadius:11,border:"none",background:"transparent",color:"var(--t3)",fontSize:12,fontWeight:700,cursor:"pointer",marginTop:4}}>🔄 원본으로 되돌리기</button>
+          </div>
+        </div>
+      )}
+      {copied&&<div className="toast">✓ 복사됐습니다</div>}
+
+      <div className="topbar">
+        <button className="back" onClick={()=>{setView(null);setStoreInput(storeName);}}>←</button>
+        <div style={{flex:1}}>
+          <div style={{fontSize:15,fontWeight:900}}>📍 {storeName}</div>
+          <div style={{fontSize:11,color:"var(--t3)",marginTop:2}}>{ds}</div>
+        </div>
+        <div style={{fontSize:12,fontWeight:700,color:totalDone===totalAll&&totalAll>0?"var(--green)":"var(--blue)"}}>{totalDone}/{totalAll}</div>
+      </div>
+
+      <div className="body">
+        {/* 전체 진행률 */}
+        <div style={{padding:"14px 16px",background:"var(--bg2)",borderRadius:16,border:"1px solid rgba(0,0,0,0.1)"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:7}}>
+            <span style={{fontSize:12,color:"var(--t2)"}}>전체 진행률</span>
+            <span style={{fontSize:13,fontWeight:700,color:totalPct===100?"var(--green)":"var(--blue)"}}>{totalPct}%</span>
+          </div>
+          <div style={{height:4,background:"#e5e7eb",borderRadius:99,overflow:"hidden"}}>
+            <div style={{height:"100%",width:`${totalPct}%`,background:totalPct===100?"linear-gradient(90deg,#00c878,#00e096)":"linear-gradient(90deg,#60a5fa,#3b82f6)",borderRadius:99,transition:"width .4s"}}/>
+          </div>
+          {totalPct===100&&<div style={{marginTop:8,textAlign:"center",color:"var(--green)",fontSize:12,fontWeight:700}}>🎉 모든 항목 완료!</div>}
+        </div>
+
+        {/* 카테고리 탭 */}
+        <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
+          {CATS.map(t=>{
+            const p=t.id==="sales"?{done:salesDone,total:cfg.salesItems.length}:prog(t.id);
+            const act=tab===t.id;
+            const ok=p.done===p.total&&p.total>0;
+            return (
+              <button key={t.id} className="cattab"
+                style={{borderColor:act?t.c:"var(--border)",background:act?`rgba(${t.c.replace(/[^,]+(?=\))/,'').replace('rgba(','').split(',').slice(0,3).join(',') || '255,255,255'},0.06)`:"var(--bg2)"}}
+                onClick={()=>setTab(t.id)}>
+                <span style={{fontSize:18}}>{t.e}</span>
+                <span style={{fontSize:11,fontWeight:700,color:act?t.c:ok?"var(--green)":"var(--t2)"}}>{t.l}</span>
+                <span style={{fontSize:10,color:ok?"var(--green)":"var(--t3)"}}>{p.done}/{p.total}</span>
+                <div style={{width:"75%",height:2,background:"#e5e7eb",borderRadius:99,overflow:"hidden"}}>
+                  <div style={{height:"100%",width:`${Math.round(p.done/Math.max(p.total,1)*100)}%`,background:ok?"var(--green)":t.c,borderRadius:99,transition:"width .3s"}}/>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 체크리스트 (청소·오픈·해피콜·OB콜·마감) */}
+        {tab!=="sales"&&(
+          <div className="card">
+            {(cfg.items[tab]||[]).length===0
+              ?<div style={{padding:"28px",textAlign:"center",color:"var(--t3)",fontSize:13}}>항목이 없습니다. ⚙️ 설정에서 추가하세요.</div>
+              :(cfg.items[tab]||[]).map((x,i)=>{
+                const on=!!day.checked[x.id];
+                const reason=day.reasons?.[x.id]||"";
+                const rOpen=!!openR[x.id];
+                return (
+                  <div key={x.id} style={{borderTop:i>0?"1px solid var(--border)":""}}>
+                    <div style={{display:"flex",alignItems:"center"}}>
+                      <button className={`row${on?" on":""}`} style={{flex:1,borderTop:"none"}} onClick={()=>tgl(x.id)}>
+                        <div className={`box${on?" on":""}`}>{on?"✓":""}</div>
+                        <span style={{fontSize:14,fontWeight:500,color:on?"var(--t3)":"var(--t1)",textDecoration:on?"line-through":"none",flex:1,lineHeight:1.4,textAlign:"left"}}>{x.text}</span>
+                      </button>
+                      {!on&&(
+                        <button onClick={()=>tglR(x.id)} style={{padding:"8px 12px",marginRight:8,borderRadius:8,border:`1px solid ${reason?"rgba(245,158,11,.35)":"var(--border)"}`,background:reason?"rgba(245,158,11,.08)":"var(--bg3)",color:reason?"var(--amber)":"var(--t3)",fontSize:11,fontWeight:700,cursor:"pointer",flexShrink:0,whiteSpace:"nowrap"}}>
+                          {reason?"📝 사유":"사유"}
+                        </button>
+                      )}
+                    </div>
+                    {!on&&rOpen&&(
+                      <div style={{padding:"0 16px 12px"}}>
+                        <input type="text" value={reason} onChange={e=>setReason(x.id,e.target.value)} placeholder="미완료 사유를 입력하세요" style={{width:"100%",background:"#e5e7eb",border:`1px solid ${reason?"rgba(245,158,11,.3)":"var(--border)"}`,borderRadius:9,padding:"10px 13px",fontSize:13,color:"var(--t1)",outline:"none"}}/>
+                      </div>
+                    )}
+                    {!on&&!rOpen&&reason&&(
+                      <div style={{padding:"0 18px 10px",fontSize:12,color:"var(--amber)"}}>📝 {reason}</div>
+                    )}
+                  </div>
+                );
+              })}
+          </div>
+        )}
+
+        {/* 판매 실적 입력 */}
+        {tab==="sales"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            {/* 합계 */}
+            <div style={{padding:"16px",background:"var(--bg2)",borderRadius:16,border:"1px solid rgba(0,0,0,0.1)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <span style={{fontSize:13,color:"var(--t2)"}}>오늘 총 실적</span>
+              <span style={{fontSize:28,fontWeight:900,color:totalSales>0?"var(--green)":"var(--t3)"}}>{totalSales}<span style={{fontSize:14,fontWeight:500,color:"var(--t3)",marginLeft:4}}>건</span></span>
+            </div>
+            {cfg.salesItems.map(item=>{
+              const v=day.sales[item.id]||"";
+              return (
+                <div key={item.id} style={{background:"var(--bg2)",borderRadius:14,border:"1px solid rgba(0,0,0,0.1)",padding:"14px 16px"}}>
+                  <div style={{fontSize:12,fontWeight:700,color:"var(--t2)",marginBottom:8}}>{item.l}</div>
+                  <div style={{display:"flex",alignItems:"center",gap:10}}>
+                    <input type="number" min="0" className="num-input" placeholder="0" value={v}
+                      onChange={e=>setSales(item.id,e.target.value)}
+                      style={{background:"#e5e7eb",border:"1px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"10px 14px",fontSize:24,fontWeight:900,color:Number(v)>0?"var(--t1)":"var(--t3)",width:"100%",textAlign:"right",outline:"none",colorScheme:"light"}}/>
+                    <span style={{fontSize:14,color:"var(--t2)",flexShrink:0}}>{item.unit}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* 완료 메시지 */}
+        {curP.done===curP.total&&curP.total>0&&(
+          <div style={{padding:"12px",textAlign:"center",background:"rgba(0,200,120,.07)",border:"1px solid rgba(0,200,120,.18)",borderRadius:12,color:"var(--green)",fontSize:13,fontWeight:700}}>
+            {tab==="open"?"🌅 오픈 준비 완료!":tab==="clean"?"🧹 청소 완료!":tab==="happy"?"📞 해피콜 완료!":tab==="ob"?"📲 OB콜 완료!":tab==="sales"?"📊 실적 입력 완료!":"🌙 마감 완료!"}
+          </div>
+        )}
+
+        {/* 메모 */}
+        <div style={{background:"var(--bg2)",borderRadius:14,border:"1px solid rgba(0,0,0,0.1)",padding:"14px 16px"}}>
+          <div style={{fontSize:12,fontWeight:700,color:"var(--t3)",marginBottom:8}}>📝 메모</div>
+          <textarea value={day.memo} onChange={e=>setDay(p=>({...p,memo:e.target.value}))}
+            placeholder="특이사항, 메모 등..."
+            style={{width:"100%",minHeight:80,background:"#e5e7eb",border:"1px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"11px 13px",fontSize:14,lineHeight:1.7,color:"#fff",resize:"vertical",colorScheme:"light",WebkitTextFillColor:"#111827",display:"block"}}/>
+        </div>
+
+        {/* 중간 보고 버튼 */}
+        <button className="big blue" onClick={openReport}>📤 팀장님께 보고하기</button>
+
+        {/* 마감 보고 */}
+        <button className="big green" onClick={closeDay}>
+          {day.reported?`✓ ${day.reportTime} 마감 완료 — 다시 보내기`:"🌙 오늘 마감 보고 보내기"}
+        </button>
+        {day.reported&&<div style={{padding:"10px",textAlign:"center",background:"rgba(0,200,120,.07)",border:"1px solid rgba(0,200,120,.2)",borderRadius:12,color:"var(--green)",fontSize:12,fontWeight:700}}>{day.reportTime} 마감 완료 🎉</div>}
+      </div>
+      <div style={{height:40}}/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

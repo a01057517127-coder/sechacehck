@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>세찬통신 팀장</title>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="세찬통신 팀장"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#f59e0b"/>
+<meta name="application-name" content="세찬통신 팀장"/>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css"/>
+<style>
+:root{
+  --bg:#f4f5f7; --bg2:#ffffff; --bg3:#eef0f4;
+  --border:rgba(0,0,0,0.10);
+  --text1:#111827; --text2:#4b5563; --text3:#9ca3af;
+  --green:#00c878; --amber:#f59e0b; --purple:#a78bfa;
+  --red:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.2px;font-family:'Pretendard',sans-serif;color:var(--text1);}
+input,textarea,button{font-family:'Pretendard',sans-serif;}
+input{color:var(--text1)!important;-webkit-text-fill-color:var(--text1)!important;background:transparent;outline:none;}
+textarea{color:#111827!important;-webkit-text-fill-color:#111827!important;outline:none;}
+
+/* 공통 */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:14px 20px;background:rgba(244,245,247,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.body{padding:20px;display:flex;flex-direction:column;gap:16px;}
+.card{background:var(--bg2);border-radius:18px;border:1px solid var(--border);overflow:hidden;}
+.back{width:38px;height:38px;border-radius:10px;background:var(--bg3);border:none;color:var(--text2);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.back:active{opacity:.6;}
+.sec-title{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;padding:0 2px;margin-bottom:10px;}
+
+/* 스플래시 */
+.role-btn{width:100%;display:flex;align-items:center;gap:16px;padding:20px;border-radius:18px;border:1px solid rgba(0,0,0,0.12);background:#ffffff;cursor:pointer;text-align:left;transition:all .18s;}
+.role-btn:active{transform:scale(.97);}
+.role-btn.mgr:active{border-color:var(--amber);background:rgba(245,158,11,.08);}
+.role-btn.set:active{border-color:var(--purple);background:rgba(167,139,250,.08);}
+
+/* 매장 탭 */
+.spill{flex:1;padding:10px 4px;border-radius:12px;border:1px solid rgba(0,0,0,0.12);background:#eef0f4;color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;text-align:center;position:relative;transition:all .15s;}
+.spill:active{opacity:.7;}
+.spill.act{border-color:var(--amber);color:var(--amber);background:rgba(245,158,11,.1);}
+.spill.rep{border-color:rgba(0,200,120,.5);color:var(--green);background:rgba(0,200,120,.1);}
+.spill-dot{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid #f4f5f7;}
+
+/* 섹션 탭 */
+.seg{flex:1;padding:13px 6px;border-radius:14px;border:1px solid rgba(0,0,0,0.12);background:#ffffff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text2);transition:all .15s;}
+.seg:active{opacity:.7;}
+.seg.act{border-color:var(--amber);background:rgba(245,158,11,.08);}
+.seg.done{border-color:rgba(0,200,120,.4);}
+.seg.act.done{border-color:var(--green);background:rgba(0,200,120,.08);}
+
+/* 구역 그리드 */
+.zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px 6px;border-radius:13px;border:1px solid rgba(0,0,0,0.12);background:#ffffff;cursor:pointer;position:relative;min-height:86px;transition:all .15s;}
+.zone:active{transform:scale(.93);}
+.zone.on{background:rgba(0,200,120,.1);border-color:rgba(0,200,120,.4);}
+.zone-tick{position:absolute;top:6px;right:6px;width:17px;height:17px;border-radius:5px;border:1.5px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;}
+.zone-tick.on{background:var(--green);border-color:var(--green);}
+
+/* 행 버튼 */
+.row{width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;background:transparent;border:none;cursor:pointer;transition:background .12s;}
+.row:active{background:rgba(255,255,255,.05);}
+.row.on{background:rgba(0,200,120,.06);}
+.box{width:24px;height:24px;border-radius:7px;flex-shrink:0;border:1.5px solid rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;transition:all .18px;}
+.box.on{background:var(--green);border-color:var(--green);}
+
+/* 직원 상태 */
+.stbtn{flex:1;padding:10px 4px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid rgba(0,0,0,0.12);background:#eef0f4;color:var(--text2);transition:all .15s;}
+.stbtn:active{opacity:.7;}
+
+/* 큰 버튼 */
+.big{width:100%;padding:17px;border-radius:15px;border:none;font-size:15px;font-weight:900;cursor:pointer;transition:all .18s;letter-spacing:-.2px;}
+.big:active{transform:scale(.97);}
+.big.amber{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;box-shadow:0 4px 18px rgba(245,158,11,.35);}
+.big.green{background:linear-gradient(135deg,#00c878,#009a5c);color:#fff;box-shadow:0 4px 18px rgba(0,200,120,.35);}
+.big.dim{background:#eef0f4;color:var(--text2);border:1px solid rgba(0,0,0,0.12);}
+
+/* 보고 모달 */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.87);z-index:200;display:flex;align-items:flex-end;justify-content:center;}
+.sheet{background:#f8f9fb;border-radius:22px 22px 0 0;width:100%;max-width:520px;padding:24px 20px 44px;border-top:1px solid rgba(0,0,0,0.08);max-height:88vh;overflow-y:auto;}
+.sbtn{width:100%;padding:15px;border-radius:13px;border:none;font-size:14px;font-weight:900;cursor:pointer;margin-bottom:8px;}
+.sbtn.yellow{background:#FEE500;color:#3a1d1d;}
+.sbtn.ghost{background:rgba(255,255,255,.1);color:var(--text1);border:1px solid rgba(0,0,0,0.12);}
+.sbtn:active{opacity:.8;}
+
+/* 마스터 */
+.mtab{flex:1;padding:10px 4px;border-radius:11px;border:1px solid rgba(0,0,0,0.12);background:#ffffff;cursor:pointer;color:var(--text2);font-size:11px;font-weight:700;text-align:center;transition:all .15px;}
+.mtab:active{opacity:.7;}
+.mtab.ma{border-color:var(--purple);color:var(--purple);background:rgba(167,139,250,.1);}
+.mrow{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#eef0f4;border-radius:12px;border:1px solid rgba(0,0,0,0.1);}
+.mi{flex:1;border:1px solid rgba(0,0,0,0.12);border-radius:8px;padding:9px 12px;font-size:14px;color:var(--text1);}
+.mi:focus{border-color:var(--purple);}
+.mi::placeholder{color:var(--text3);}
+.emoji-i{width:46px;border:1px solid rgba(0,0,0,0.12);border-radius:8px;padding:9px 4px;font-size:17px;text-align:center;}
+.emoji-i:focus{border-color:var(--purple);}
+.xbtn{width:30px;height:30px;border-radius:8px;border:1px solid rgba(0,0,0,0.12);background:#eef0f4;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.xbtn:active{color:var(--red);}
+.add-row{width:100%;padding:13px;border-radius:12px;border:1px dashed rgba(0,0,0,0.2);background:transparent;color:var(--text2);font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;}
+.add-row:active{background:rgba(255,255,255,.04);}
+.excl-btn{padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid;transition:all .15s;white-space:nowrap;}
+.excl-btn.in{background:rgba(0,200,120,.1);border-color:rgba(0,200,120,.35);color:var(--green);}
+.excl-btn.ex{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.35);color:var(--red);}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 22px;border-radius:28px;font-size:13px;font-weight:700;z-index:999;pointer-events:none;}
+</style>
+</head>
+<body><div id="root"></div>
+<script type="text/babel">
+const {useState}=React;
+
+const DEF_STORES=[
+  {id:"gm",name:"금촌로터리점",short:"금촌"},
+  {id:"yd",name:"야당역점",    short:"야당"},
+  {id:"hj",name:"화정터미널점",short:"화정"},
+  {id:"bj",name:"봉일천점",    short:"봉일"},
+  {id:"ng",name:"능곡점",      short:"능곡"},
+  {id:"of",name:"사무실",      short:"사무실"},
+];
+const DEF_ZONES=[
+  {id:"z1",l:"CS석",i:"🪑"},{id:"z2",l:"CS석 뒷쪽",i:"🪑"},
+  {id:"z3",l:"DP폰 진열대",i:"📱"},{id:"z4",l:"TV쪽",i:"📺"},
+  {id:"z5",l:"창문",i:"🪟"},{id:"z6",l:"문",i:"🚪"},
+  {id:"z7",l:"바닥코너①",i:"🧹"},{id:"z8",l:"바닥코너②",i:"🧹"},
+  {id:"z9",l:"바닥코너③",i:"🧹"},{id:"z10",l:"바닥코너④",i:"🧹"},
+  {id:"z11",l:"정수기·커피",i:"☕"},{id:"z12",l:"창고",i:"📦"},
+  {id:"z13",l:"쓰레기통",i:"🗑️"},
+];
+const DEF_EXCL={of:["z2","z3","z5","z11","z12"]};
+const DEF_SEC=["개인정보 화면 미노출","외부기기 미사용"];
+const STATS=[
+  {id:"ok",  l:"정상출근",c:"#00c878",bg:"rgba(0,200,120,.12)", br:"rgba(0,200,120,.35)"},
+  {id:"late",l:"지각",    c:"#f59e0b",bg:"rgba(245,158,11,.12)",br:"rgba(245,158,11,.35)"},
+  {id:"off", l:"휴무",    c:"#a78bfa",bg:"rgba(167,139,250,.12)",br:"rgba(167,139,250,.35)"},
+];
+
+let _i=1; const uid=()=>String(_i++);
+const mkS=(n="")=>({id:uid(),name:n,time:"",status:null,uniform:false,nameTag:false});
+const mkP=(n="")=>({id:uid(),name:n,score:"",confirmed:false,miraDisk:false,saferZone:false});
+const grade=s=>{const n=Number(s);if(!s||isNaN(n))return null;if(n>=90)return{l:"양호",c:"#00c878",bg:"rgba(0,200,120,.12)",br:"rgba(0,200,120,.35)"};if(n>=70)return{l:"보통",c:"#f59e0b",bg:"rgba(245,158,11,.12)",br:"rgba(245,158,11,.35)"};return{l:"위험",c:"#ef4444",bg:"rgba(239,68,68,.12)",br:"rgba(239,68,68,.35)"};};
+const az=(sid,Z,E)=>{const e=E[sid]||[];return Z.filter(z=>!e.includes(z.id));};
+const initCL=(stores,zones)=>Object.fromEntries(stores.map(s=>[s.id,{clean:Object.fromEntries(zones.map(z=>[z.id,false])),staff:[mkS()],sec:Object.fromEntries(DEF_SEC.map((_,i)=>[i,false])),pcs:[mkP("PC 1")],reasons:{},rep:false,repT:null}]));
+const clDone=(st,sid,Z,E)=>az(sid,Z,E).filter(z=>st.clean[z.id]).length;
+const clTot=(sid,Z,E)=>az(sid,Z,E).length;
+const scDone=st=>Object.values(st.sec).filter(Boolean).length+st.pcs.filter(c=>c.confirmed&&c.score!=="").length+st.pcs.filter(c=>c.miraDisk).length+st.pcs.filter(c=>c.saferZone).length;
+const scTot=st=>DEF_SEC.length+st.pcs.length*3;
+const scOk=st=>st.pcs.every(c=>c.confirmed&&c.score!==""&&c.miraDisk&&c.saferZone)&&Object.values(st.sec).every(Boolean);
+const atDone=st=>st.staff.filter(s=>s.status!==null).length;
+const atTot=st=>st.staff.length;
+const atOk=st=>st.staff.length>0&&st.staff.every(s=>s.status!==null&&(s.status==="off"||(s.uniform&&s.nameTag)));
+const stDone=(st,sid,Z,E)=>clDone(st,sid,Z,E)+scDone(st)+atDone(st);
+const stTot=(st,sid,Z,E)=>clTot(sid,Z,E)+scTot(st)+atTot(st);
+const stOk=(st,sid,Z,E)=>clDone(st,sid,Z,E)===clTot(sid,Z,E)&&scOk(st)&&atOk(st);
+
+function genReport(stores,cl,Z,E,sid){
+  const now=new Date();
+  const d=now.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+  const t=now.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+  const tgts=sid?[stores.find(s=>s.id===sid)]:stores;
+  const L=[];
+  L.push("══════════════════════");
+  L.push("  세찬통신 오전 점검 보고");
+  L.push("══════════════════════");
+  L.push(`📅 ${d}`);
+  L.push(`🕐 보고시각: ${t}`);
+  L.push("");
+  if(!sid){
+    const issues=[];
+    for(const s of tgts){
+      const st=cl[s.id];if(!st)continue;
+      const lates=st.staff.filter(x=>x.status==="late"&&x.name);
+      const noUni=st.staff.filter(x=>x.status&&x.status!=="off"&&(!x.uniform||!x.nameTag)&&x.name);
+      const badPcs=st.pcs.filter(c=>c.confirmed&&c.score!==""&&Number(c.score)<70);
+      const noProg=st.pcs.filter(c=>!c.miraDisk||!c.saferZone);
+      if(lates.length)  issues.push(`⚠️ [${s.name}] 지각: ${lates.map(x=>`${x.name}${x.time?"("+x.time+")":""}`).join(", ")}`);
+      if(noUni.length)  issues.push(`⚠️ [${s.name}] 복장·명찰 미확인: ${noUni.map(x=>x.name).join(", ")}`);
+      if(!clDone(st,s.id,Z,E)===clTot(s.id,Z,E)) issues.push(`⚠️ [${s.name}] 청소 미완료`);
+      if(badPcs.length) issues.push(`🚨 [${s.name}] 보안위험 PC: ${badPcs.map(c=>`${c.name}(${c.score}점)`).join(", ")}`);
+      if(noProg.length) issues.push(`🚨 [${s.name}] 프로그램 미설치: ${noProg.map(c=>c.name).join(", ")}`);
+    }
+    if(issues.length){
+      L.push("🚨 ── 특이사항 ──────────");
+      issues.forEach(x=>L.push(x));
+      L.push("");
+      L.push("──────────────────────");
+      L.push("");
+    }
+  }
+  for(const s of tgts){
+    const st=cl[s.id];if(!st)continue;
+    const ok=stOk(st,s.id,Z,E);
+    const cOk=clDone(st,s.id,Z,E)===clTot(s.id,Z,E);
+    const aOk=atOk(st);
+    const sOk=scOk(st);
+    L.push(`${ok?"✅":"❌"} ${s.name}`);
+    L.push(`  🧹 청소: ${cOk?"✅ 완료":"❌ 미완료"}`);
+    L.push(`  📋 업무준비: ${aOk?"✅ 완료":"❌ 미완료"}`);
+    const okN=st.staff.filter(x=>x.status==="ok").length;
+    const lN=st.staff.filter(x=>x.status==="late").length;
+    const offN=st.staff.filter(x=>x.status==="off").length;
+    if(st.staff.length) L.push(`     인원 ${st.staff.length}명 · 정상 ${okN} / 지각 ${lN} / 휴무 ${offN}`);
+    st.staff.filter(x=>x.name&&x.status).forEach(s=>{
+      const late=s.status==="late";
+      const noU=s.status!=="off"&&(!s.uniform||!s.nameTag);
+      L.push(`     ${late?"▶":"·"} ${s.name}${s.time?" "+s.time:""} — ${s.status==="ok"?"정상":s.status==="late"?"⚠️ 지각":"휴무"}${noU?" ⚠️ 복장·명찰":""}`);
+    });
+    L.push(`  🔒 보안: ${sOk?"✅ 완료":"❌ 미완료"}`);
+    st.pcs.forEach((p,i)=>{
+      const g=grade(p.score);
+      L.push(`     · ${p.name||"PC "+(i+1)}: ${p.score?p.score+"점 "+(g?g.l:""):"미입력"} | 미라디스크${p.miraDisk?"✓":"✗"} SaferZone${p.saferZone?"✓":"✗"}`);
+    });
+    DEF_SEC.forEach((t,i)=>{
+      if(!st.sec[i]){
+        const r=st.reasons?.["sec_"+i];
+        L.push(`     · 미완료: ${t}${r?" (사유: "+r+")":""}`);
+      }
+    });
+    L.push("");
+  }
+  L.push("──────────────────────");
+  L.push("LG U+ 세찬통신");
+  return L.join("\n");
+}
+
+function App(){
+  const [stores,setStores]=useState(DEF_STORES.map(s=>({...s})));
+  const [Z,setZ]=useState(DEF_ZONES.map(z=>({...z})));
+  const [E,setE]=useState({...DEF_EXCL});
+  const [secI,setSecI]=useState([...DEF_SEC]);
+  const [cl,setCl]=useState(()=>initCL(DEF_STORES,DEF_ZONES));
+  const [view,setView]=useState(null);
+  const [sel,setSel]=useState(stores[0]?.id||"");
+  const [tab,setTab]=useState("clean");
+  const [mTab,setMTab]=useState("stores");
+  const [modal,setModal]=useState(null);
+  const [copied,setCopied]=useState(false);
+  const [fDone,setFDone]=useState(false);
+  const [fTime,setFTime]=useState(null);
+
+  const now=new Date();
+  const ds=now.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"});
+  const upd=(id,fn)=>setCl(p=>({...p,[id]:fn(p[id])}));
+  const tC=(sid,zid)=>upd(sid,s=>({...s,clean:{...s.clean,[zid]:!s.clean[zid]}}));
+  const tS=(sid,i)=>upd(sid,s=>({...s,sec:{...s.sec,[i]:!s.sec[i]}}));
+  const uPC=(sid,pid,p)=>upd(sid,s=>({...s,pcs:s.pcs.map(c=>c.id===pid?{...c,...p}:c)}));
+  const aPC=sid=>upd(sid,s=>({...s,pcs:[...s.pcs,mkP(`PC ${s.pcs.length+1}`)]}));
+  const rPC=(sid,pid)=>upd(sid,s=>({...s,pcs:s.pcs.filter(c=>c.id!==pid)}));
+  const uSt=(sid,tid,p)=>upd(sid,s=>({...s,staff:s.staff.map(x=>x.id===tid?{...x,...p}:x)}));
+  const aSt=sid=>upd(sid,s=>({...s,staff:[...s.staff,mkS()]}));
+  const rSt=(sid,tid)=>upd(sid,s=>({...s,staff:s.staff.filter(x=>x.id!==tid)}));
+  const mark=sid=>{const t=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});upd(sid,s=>({...s,rep:true,repT:t}));};
+  const setReason=(sid,id,v)=>upd(sid,s=>({...s,reasons:{...s.reasons,[id]:v}}));
+  const [openR,setOpenR]=useState({});
+  const tglR=id=>setOpenR(p=>({...p,[id]:!p[id]}));  const allRep=stores.every(s=>cl[s.id]?.rep);
+  const repCnt=stores.filter(s=>cl[s.id]?.rep).length;
+  const cur=cl[sel]||{clean:{},staff:[],sec:{},pcs:[],rep:false,repT:null};
+  const cPct=Math.round(stDone(cur,sel,Z,E)/Math.max(stTot(cur,sel,Z,E),1)*100);
+  const openRep=sid=>setModal({text:genReport(stores,cl,Z,E,sid||null),sid:sid||null});
+  const share=async t=>{if(navigator.share){try{await navigator.share({title:"세찬통신 점검 보고",text:t});}catch(e){}}else cpy(t);};
+  const cpy=async t=>{try{await navigator.clipboard.writeText(t);}catch{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");document.body.removeChild(a);}setCopied(true);setTimeout(()=>setCopied(false),2000);};
+  // master
+  const aStore=()=>{const id=uid();setStores(p=>[...p,{id,name:"새 매장",short:"새매장"}]);setCl(p=>({...p,[id]:{clean:Object.fromEntries(Z.map(z=>[z.id,false])),staff:[mkS()],sec:Object.fromEntries(secI.map((_,i)=>[i,false])),pcs:[mkP("PC 1")],rep:false,repT:null}}));};
+  const rStore=id=>{if(stores.length<=1)return;setStores(p=>p.filter(s=>s.id!==id));setCl(p=>{const n={...p};delete n[id];return n;});if(sel===id)setSel(stores.find(s=>s.id!==id)?.id||"");};
+  const aZone=()=>{const id=uid();setZ(p=>[...p,{id,l:"새 구역",i:"📍"}]);setCl(p=>Object.fromEntries(Object.entries(p).map(([sid,st])=>[sid,{...st,clean:{...st.clean,[id]:false}}])));};
+  const rZone=id=>{setZ(p=>p.filter(z=>z.id!==id));setCl(p=>Object.fromEntries(Object.entries(p).map(([sid,st])=>{const nc={...st.clean};delete nc[id];return[sid,{...st,clean:nc}];})));};
+  const tEx=(sid,zid)=>setE(p=>{const c=p[sid]||[];return c.includes(zid)?{...p,[sid]:c.filter(x=>x!==zid)}:{...p,[sid]:[...c,zid]};});
+
+  /* SPLASH */
+  if(!view) return (
+    <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"32px 24px 60px"}}>
+      <div style={{textAlign:"center",marginBottom:40}}>
+        <div style={{fontSize:11,fontWeight:700,color:"var(--amber)",letterSpacing:"2px",marginBottom:10}}>TEAM LEADER</div>
+        <div style={{fontSize:32,fontWeight:900,color:"var(--text1)",letterSpacing:"-1.5px"}}>세찬통신</div>
+        <div style={{fontSize:13,color:"var(--text3)",marginTop:6}}>{ds}</div>
+      </div>
+      <div style={{display:"flex",flexDirection:"column",gap:12,width:"100%",maxWidth:360}}>
+        <button className="role-btn mgr" onClick={()=>setView("check")}>
+          <span style={{fontSize:32}}>📋</span>
+          <div><div style={{fontSize:17,fontWeight:900}}>팀장 확인</div><div style={{fontSize:12,color:"var(--text2)",marginTop:4,lineHeight:1.6}}>{stores.length}개 매장 청소·업무준비·보안</div></div>
+        </button>
+        <button className="role-btn set" onClick={()=>setView("master")}>
+          <span style={{fontSize:32}}>⚙️</span>
+          <div><div style={{fontSize:17,fontWeight:900}}>항목 설정</div><div style={{fontSize:12,color:"var(--text2)",marginTop:4,lineHeight:1.6}}>매장·구역·보안 항목 관리</div></div>
+        </button>
+      </div>
+      <div style={{position:"absolute",bottom:32,fontSize:11,color:"var(--text3)"}}>LG U+ 세찬통신 · 김현철 대표</div>
+    </div>
+  );
+
+  /* MASTER */
+  if(view==="master"){
+    const mTabs=[{id:"stores",l:"매장",e:"🏪"},{id:"zones",l:"청소구역",e:"🧹"},{id:"excl",l:"매장별구역",e:"📍"},{id:"secure",l:"보안항목",e:"🔒"}];
+    return (
+      <div style={{minHeight:"100vh",background:"var(--bg)"}}>
+        <div className="topbar">
+          <button className="back" onClick={()=>setView(null)}>←</button>
+          <div style={{flex:1}}><div style={{fontSize:16,fontWeight:900}}>항목 설정</div></div>
+        </div>
+        <div className="body">
+          <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+            {mTabs.map(t=><button key={t.id} className={`mtab${mTab===t.id?" ma":""}`} onClick={()=>setMTab(t.id)}><div style={{fontSize:16,marginBottom:2}}>{t.e}</div><div>{t.l}</div></button>)}
+          </div>
+          {mTab==="stores"&&<><div className="sec-title">매장 목록</div><div style={{display:"flex",flexDirection:"column",gap:8}}>{stores.map(s=><div key={s.id} className="mrow"><input className="mi" value={s.name} onChange={e=>setStores(p=>p.map(x=>x.id===s.id?{...x,name:e.target.value,short:e.target.value.slice(0,4)}:x))}/><button className="xbtn" onClick={()=>rStore(s.id)}>✕</button></div>)}</div><button className="add-row" onClick={aStore}>+ 매장 추가</button></>}
+          {mTab==="zones"&&<><div className="sec-title">청소 구역</div><div style={{display:"flex",flexDirection:"column",gap:8}}>{Z.map(z=><div key={z.id} className="mrow"><input className="emoji-i" value={z.i} onChange={e=>setZ(p=>p.map(x=>x.id===z.id?{...x,i:e.target.value}:x))} maxLength={2}/><input className="mi" value={z.l} onChange={e=>setZ(p=>p.map(x=>x.id===z.id?{...x,l:e.target.value}:x))}/><button className="xbtn" onClick={()=>rZone(z.id)}>✕</button></div>)}</div><button className="add-row" onClick={aZone}>+ 구역 추가</button></>}
+          {mTab==="excl"&&<><div className="sec-title">매장별 청소 구역</div><div style={{fontSize:12,color:"var(--text3)",marginBottom:12}}>🟢 포함  🔴 제외</div>{stores.map(s=><div key={s.id} style={{background:"var(--bg2)",borderRadius:14,border:"1px solid rgba(0,0,0,0.1)",padding:"14px",marginBottom:10}}><div style={{fontSize:13,fontWeight:700,marginBottom:10}}>📍 {s.name}</div><div style={{display:"flex",flexWrap:"wrap",gap:7}}>{Z.map(z=>{const ex=(E[s.id]||[]).includes(z.id);return<button key={z.id} className={`excl-btn ${ex?"ex":"in"}`} onClick={()=>tEx(s.id,z.id)}>{z.i} {z.l}</button>;})}</div></div>)}</>}
+          {mTab==="secure"&&<><div className="sec-title">보안 점검 항목</div><div style={{display:"flex",flexDirection:"column",gap:8}}>{secI.map((t,i)=><div key={i} className="mrow"><input className="mi" value={t} onChange={e=>setSecI(p=>p.map((x,idx)=>idx===i?e.target.value:x))}/><button className="xbtn" onClick={()=>setSecI(p=>p.filter((_,idx)=>idx!==i))}>✕</button></div>)}</div><button className="add-row" onClick={()=>setSecI(p=>[...p,"새 보안 항목"])}>+ 항목 추가</button></>}
+        </div>
+        <div style={{height:40}}/>
+      </div>
+    );
+  }
+
+  /* CHECK */
+  const adDone=atDone(cur),adTot=atTot(cur),adOk=atOk(cur);
+  const scD=scDone(cur),scT=scTot(cur),scK=scOk(cur);
+  const clD=clDone(cur,sel,Z,E),clT=clTot(sel,Z,E);
+  return (
+    <div style={{minHeight:"100vh",background:"var(--bg)"}}>
+      {modal&&(
+        <div className="overlay" onClick={()=>setModal(null)}>
+          <div className="sheet" onClick={e=>e.stopPropagation()}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+              <div style={{fontSize:16,fontWeight:900}}>📤 보고 전송</div>
+              <button onClick={()=>setModal(null)} style={{background:"none",border:"none",color:"var(--text3)",fontSize:20,cursor:"pointer"}}>✕</button>
+            </div>
+            <textarea value={modal.text} onChange={e=>setModal(p=>({...p,text:e.target.value}))}
+              style={{width:"100%",minHeight:260,background:"#ffffff",border:"1px solid rgba(255,255,255,.12)",borderRadius:13,padding:"14px",fontSize:13,lineHeight:1.9,color:"#fff",resize:"vertical",marginBottom:14,display:"block",colorScheme:"light",WebkitTextFillColor:"#111827"}}/>
+            <button className="sbtn yellow" onClick={()=>share(modal.text)}>📱 카카오톡으로 보내기</button>
+            <button className="sbtn ghost" onClick={()=>cpy(modal.text)}>📋 텍스트 복사</button>
+            <button onClick={()=>setModal(p=>({...p,text:genReport(stores,cl,Z,E,p.sid)}))} style={{width:"100%",padding:"12px",borderRadius:11,border:"none",background:"transparent",color:"var(--text3)",fontSize:12,fontWeight:700,cursor:"pointer",marginTop:4}}>🔄 원본으로 되돌리기</button>
+          </div>
+        </div>
+      )}
+      {copied&&<div className="toast">✓ 복사됐습니다</div>}
+      <div className="topbar">
+        <button className="back" onClick={()=>setView(null)}>←</button>
+        <div style={{flex:1}}><div style={{fontSize:16,fontWeight:900}}>팀장 확인</div><div style={{fontSize:11,color:"var(--text3)",marginTop:2}}>{ds}</div></div>
+        <div style={{fontSize:12,fontWeight:700,color:allRep?"var(--green)":"var(--text3)"}}>{repCnt}/{stores.length}</div>
+      </div>
+      <div className="body">
+        {/* 매장 선택 */}
+        <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+          {stores.map(s=>{const st=cl[s.id];if(!st)return null;const act=sel===s.id;return(
+            <button key={s.id} className={`spill${act?" act":""}${st.rep?" rep":""}`} onClick={()=>setSel(s.id)}>
+              {st.rep&&<span className="spill-dot"/>}<span>{s.short}</span>
+            </button>
+          );})}
+        </div>
+
+        {/* 매장 진행률 */}
+        <div style={{padding:"16px",background:"var(--bg2)",borderRadius:16,border:"1px solid rgba(0,0,0,0.1)"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+            <span style={{fontSize:14,fontWeight:700}}>📍 {stores.find(s=>s.id===sel)?.name}</span>
+            <span style={{fontSize:13,fontWeight:700,color:"var(--amber)"}}>{cPct}%</span>
+          </div>
+          <div style={{height:5,background:"#e5e7eb",borderRadius:99,overflow:"hidden"}}>
+            <div style={{height:"100%",width:`${cPct}%`,background:cPct===100?"linear-gradient(90deg,#00c878,#00e096)":"linear-gradient(90deg,#f59e0b,#fbbf24)",borderRadius:99,transition:"width .3s"}}/>
+          </div>
+          {cur.rep&&<div style={{marginTop:10,fontSize:12,fontWeight:700,color:"var(--green)",textAlign:"center"}}>✓ {cur.repT} 확인 완료</div>}
+        </div>
+
+        {/* 섹션 탭 */}
+        <div style={{display:"flex",gap:8}}>
+          {[{id:"clean",e:"🧹",l:"청소",cnt:clD,tot:clT,ok:clD===clT},{id:"dress",e:"📋",l:"업무준비",cnt:adDone,tot:adTot,ok:adOk},{id:"security",e:"🔒",l:"보안",cnt:scD,tot:scT,ok:scK}].map(sg=>(
+            <button key={sg.id} className={`seg${tab===sg.id?" act":""}${sg.ok?" done":""}`} onClick={()=>setTab(sg.id)}>
+              <span style={{fontSize:20}}>{sg.e}</span>
+              <span style={{fontSize:12,fontWeight:700,color:tab===sg.id?sg.ok?"var(--green)":"var(--amber)":sg.ok?"var(--green)":"var(--text2)"}}>{sg.l}</span>
+              <span style={{fontSize:10,color:sg.ok?"var(--green)":"var(--text2)"}}>{sg.cnt}/{sg.tot}</span>
+              {sg.ok&&<span style={{fontSize:9,color:"var(--green)"}}>✓</span>}
+            </button>
+          ))}
+        </div>
+
+        {/* 청소 */}
+        {tab==="clean"&&(
+          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8}}>
+            {az(sel,Z,E).map(z=>{const on=cur.clean[z.id];return(
+              <button key={z.id} className={`zone${on?" on":""}`} onClick={()=>tC(sel,z.id)}>
+                <span style={{fontSize:22,lineHeight:1}}>{z.i}</span>
+                <span style={{fontSize:11,fontWeight:700,marginTop:4,lineHeight:1.3,textAlign:"center",color:on?"#777":"var(--text2)"}}>{z.l}</span>
+                <div className={`zone-tick${on?" on":""}`}>{on?"✓":""}</div>
+              </button>
+            );})}
+          </div>
+        )}
+
+        {/* 업무준비 */}
+        {tab==="dress"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            {/* 요약 */}
+            <div style={{background:"var(--bg2)",borderRadius:14,border:"1px solid rgba(0,0,0,0.1)",padding:"14px 16px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <div style={{display:"flex",gap:14}}>
+                {[{l:"총인원",v:adTot,c:"var(--text2)"},{l:"정상",v:cur.staff.filter(x=>x.status==="ok").length,c:"var(--green)"},{l:"지각",v:cur.staff.filter(x=>x.status==="late").length,c:"var(--amber)"},{l:"휴무",v:cur.staff.filter(x=>x.status==="off").length,c:"var(--purple)"}].map(it=>(
+                  <div key={it.l} style={{textAlign:"center"}}><div style={{fontSize:18,fontWeight:900,color:it.c}}>{it.v}</div><div style={{fontSize:10,color:"var(--text3)",marginTop:1}}>{it.l}</div></div>
+                ))}
+              </div>
+              <button onClick={()=>aSt(sel)} style={{padding:"8px 14px",borderRadius:9,border:"1px solid rgba(0,0,0,0.1)",background:"#e5e7eb",color:"var(--text2)",fontSize:12,fontWeight:700,cursor:"pointer"}}>+ 직원</button>
+            </div>
+            {/* 직원 카드 */}
+            {cur.staff.map((sf,idx)=>{const so=STATS.find(x=>x.id===sf.status);return(
+              <div key={sf.id} style={{background:"var(--bg2)",borderRadius:14,border:`1px solid ${so?so.br:"var(--border)"}`,padding:"14px",transition:"border-color .2s"}}>
+                <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
+                  <div style={{width:24,height:24,borderRadius:7,background:"#e5e7eb",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:"var(--text3)",flexShrink:0}}>{idx+1}</div>
+                  <input style={{flex:1,background:"#e5e7eb",border:"1px solid rgba(0,0,0,0.1)",borderRadius:8,padding:"9px 12px",fontSize:14,fontWeight:700}} placeholder="직원 이름" value={sf.name} onChange={e=>uSt(sel,sf.id,{name:e.target.value})}/>
+                  {cur.staff.length>1&&<button className="xbtn" onClick={()=>rSt(sel,sf.id)}>✕</button>}
+                </div>
+                <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
+                  <span style={{fontSize:12,color:"var(--text3)",minWidth:52}}>출근시간</span>
+                  <input type="time" value={sf.time} onChange={e=>uSt(sel,sf.id,{time:e.target.value})} style={{background:"#e5e7eb",border:"1px solid rgba(0,0,0,0.1)",borderRadius:8,padding:"8px 10px",fontSize:14,color:"var(--text1)",width:130,colorScheme:"light"}}/>
+                </div>
+                <div style={{display:"flex",gap:7,marginBottom:sf.status&&sf.status!=="off"?10:0}}>
+                  {STATS.map(st=>{const sel2=sf.status===st.id;return<button key={st.id} className="stbtn" style={{background:sel2?st.bg:"var(--bg3)",borderColor:sel2?st.br:"var(--border)",color:sel2?st.c:"var(--text2)",fontWeight:sel2?700:500}} onClick={()=>uSt(sel,sf.id,{status:sel2?null:st.id})}>{st.l}</button>;})}
+                </div>
+                {sf.status&&sf.status!=="off"&&(
+                  <div style={{display:"flex",gap:7}}>
+                    {[{k:"uniform",l:"복장 확인",e:"👔"},{k:"nameTag",l:"명찰 확인",e:"🪪"}].map(it=>{const on=sf[it.k];return(
+                      <button key={it.k} className="stbtn" style={{padding:"10px 6px",background:on?"rgba(0,200,120,.1)":"var(--bg3)",borderColor:on?"rgba(0,200,120,.3)":"var(--border)",color:on?"var(--green)":"var(--text3)",fontWeight:on?700:500,display:"flex",alignItems:"center",justifyContent:"center",gap:5}} onClick={()=>uSt(sel,sf.id,{[it.k]:!on})}>
+                        <span style={{fontSize:14}}>{it.e}</span><span style={{fontSize:12}}>{on?"✓ "+it.l:it.l}</span>
+                      </button>
+                    );})}
+                  </div>
+                )}
+              </div>
+            );})}
+          </div>
+        )}
+
+        {/* 보안 */}
+        {tab==="security"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <span style={{fontSize:13,fontWeight:700,color:"var(--text2)"}}>🖥️ 컴퓨터별 보안 점수</span>
+              <button onClick={()=>aPC(sel)} style={{padding:"7px 13px",borderRadius:9,border:"1px solid rgba(0,0,0,0.1)",background:"#e5e7eb",color:"var(--text2)",fontSize:12,fontWeight:700,cursor:"pointer"}}>+ PC</button>
+            </div>
+            {cur.pcs.map((pc,idx)=>{const g=grade(pc.score);return(
+              <div key={pc.id} style={{background:"var(--bg2)",borderRadius:14,border:`1px solid ${pc.confirmed&&g?g.br:"var(--border)"}`,padding:"14px"}}>
+                <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
+                  <div style={{width:24,height:24,borderRadius:7,background:"#e5e7eb",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:"var(--text3)",flexShrink:0}}>{idx+1}</div>
+                  <input style={{flex:1,background:"#e5e7eb",border:"1px solid rgba(0,0,0,0.1)",borderRadius:8,padding:"9px 12px",fontSize:14,fontWeight:700}} placeholder="PC 이름" value={pc.name} onChange={e=>uPC(sel,pc.id,{name:e.target.value,confirmed:false})}/>
+                  {cur.pcs.length>1&&<button className="xbtn" onClick={()=>rPC(sel,pc.id)}>✕</button>}
+                </div>
+                <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
+                  <span style={{fontSize:12,color:"var(--text3)",minWidth:36}}>점수</span>
+                  <input type="number" min="0" max="100" placeholder="0~100" value={pc.score} onChange={e=>uPC(sel,pc.id,{score:e.target.value,confirmed:false})} style={{width:80,background:"#e5e7eb",border:"1px solid rgba(0,0,0,0.1)",borderRadius:8,padding:"8px 10px",fontSize:14,textAlign:"center"}}/>
+                  {pc.score&&!pc.confirmed&&g&&<span style={{fontSize:12,fontWeight:700,color:g.c,padding:"3px 10px",borderRadius:7,background:g.bg,border:`1px solid ${g.br}`}}>{g.l}</span>}
+                  {pc.score&&!pc.confirmed&&<button onClick={()=>uPC(sel,pc.id,{confirmed:true})} style={{marginLeft:"auto",padding:"8px 14px",borderRadius:9,border:"none",background:"var(--amber)",color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>확인</button>}
+                  {pc.confirmed&&g&&<div style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:6}}><span style={{fontSize:12,fontWeight:700,color:g.c,padding:"5px 11px",borderRadius:9,background:g.bg,border:`1px solid ${g.br}`}}>{pc.score}점·{g.l}</span><button onClick={()=>uPC(sel,pc.id,{confirmed:false})} style={{padding:"5px 9px",borderRadius:7,border:"1px solid rgba(0,0,0,0.1)",background:"transparent",color:"var(--text3)",fontSize:11,cursor:"pointer"}}>수정</button></div>}
+                </div>
+                <div style={{display:"flex",gap:8}}>
+                  {[{k:"miraDisk",l:"미라디스크",e:"💾"},{k:"saferZone",l:"SaferZone",e:"🛡️"}].map(pg=>{const on=pc[pg.k];return(
+                    <button key={pg.k} className="stbtn" style={{padding:"11px 6px",background:on?"rgba(0,200,120,.1)":"var(--bg3)",borderColor:on?"rgba(0,200,120,.3)":"var(--border)",color:on?"var(--green)":"var(--text3)",display:"flex",alignItems:"center",justifyContent:"center",gap:5}} onClick={()=>uPC(sel,pc.id,{[pg.k]:!on})}>
+                      <span style={{fontSize:15}}>{pg.e}</span><span style={{fontSize:12,fontWeight:on?700:500}}>{on?"✓ "+pg.l:pg.l}</span>
+                    </button>
+                  );})}
+                </div>
+              </div>
+            );})}
+            <div style={{height:1,background:"var(--border)"}}/>
+            <div className="sec-title">보안 점검 항목</div>
+            <div className="card">
+              {secI.map((t,i)=>{const on=cur.sec[i];return(
+                <div key={i} style={{borderTop:i>0?"1px solid var(--border)":""}}>
+                  <div style={{display:"flex",alignItems:"center"}}>
+                    <button className={`row${on?" on":""}`} style={{flex:1,borderTop:"none"}} onClick={()=>tS(sel,i)}>
+                      <div className={`box${on?" on":""}`}>{on?"✓":""}</div>
+                      <span style={{fontSize:14,fontWeight:500,color:on?"var(--text3)":"var(--text1)",textDecoration:on?"line-through":"none",flex:1,textAlign:"left"}}>{t}</span>
+                    </button>
+                    {!on&&(
+                      <button onClick={()=>tglR("sec_"+i)} style={{padding:"8px 12px",marginRight:8,borderRadius:8,border:`1px solid ${cur.reasons?.["sec_"+i]?"rgba(245,158,11,.35)":"var(--border)"}`,background:cur.reasons?.["sec_"+i]?"rgba(245,158,11,.08)":"var(--bg3)",color:cur.reasons?.["sec_"+i]?"var(--amber)":"var(--text3)",fontSize:11,fontWeight:700,cursor:"pointer",flexShrink:0}}>
+                        {cur.reasons?.["sec_"+i]?"📝 사유":"사유"}
+                      </button>
+                    )}
+                  </div>
+                  {!on&&openR["sec_"+i]&&(
+                    <div style={{padding:"0 16px 12px"}}>
+                      <input type="text" value={cur.reasons?.["sec_"+i]||""} onChange={e=>setReason(sel,"sec_"+i,e.target.value)} placeholder="미완료 사유를 입력하세요" style={{width:"100%",background:"#e5e7eb",border:`1px solid ${cur.reasons?.["sec_"+i]?"rgba(245,158,11,.3)":"var(--border)"}`,borderRadius:9,padding:"10px 13px",fontSize:13,color:"var(--text1)",outline:"none"}}/>
+                    </div>
+                  )}
+                  {!on&&!openR["sec_"+i]&&cur.reasons?.["sec_"+i]&&(
+                    <div style={{padding:"0 18px 10px",fontSize:12,color:"var(--amber)"}}>📝 {cur.reasons["sec_"+i]}</div>
+                  )}
+                </div>
+              );})}
+            </div>
+          </div>
+        )}
+
+        {/* 완료 버튼 */}
+        {!cur.rep?(
+          <div style={{display:"flex",flexDirection:"column",gap:8}}>
+            <button className={`big ${stOk(cur,sel,Z,E)?"amber":"dim"}`} onClick={()=>mark(sel)}>
+              {stOk(cur,sel,Z,E)?`✓ ${stores.find(s=>s.id===sel)?.name} 확인 완료`:`⚠️ 미완료 상태로 완료 처리 (${cPct}%)`}
+            </button>
+            <button onClick={()=>openRep(sel)} style={{width:"100%",padding:"14px",borderRadius:14,border:"1px solid rgba(0,0,0,0.1)",background:"#e5e7eb",color:"var(--text2)",fontSize:13,fontWeight:700,cursor:"pointer"}}>📤 보고문 보내기</button>
+          </div>
+        ):(
+          <div style={{display:"flex",flexDirection:"column",gap:8}}>
+            <div style={{padding:"14px",borderRadius:13,background:"rgba(245,158,11,.07)",border:"1px solid rgba(245,158,11,.2)",color:"var(--amber)",fontSize:13,fontWeight:700,textAlign:"center"}}>{stOk(cur,sel,Z,E)?"✓":"⚠️"} {stores.find(s=>s.id===sel)?.name} · {cur.repT}</div>
+            <button onClick={()=>openRep(sel)} style={{width:"100%",padding:"13px",borderRadius:13,border:"1px solid rgba(245,158,11,.25)",background:"rgba(245,158,11,.06)",color:"var(--amber)",fontSize:13,fontWeight:700,cursor:"pointer"}}>📤 보고문 보내기</button>
+          </div>
+        )}
+
+        {/* 최종 보고 */}
+        <div style={{background:"var(--bg2)",borderRadius:16,border:"1px solid rgba(0,0,0,0.1)",padding:"18px"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+            <div><div style={{fontSize:14,fontWeight:900}}>김현철 대표님께 보고</div><div style={{fontSize:11,color:"var(--text3)",marginTop:3}}>{allRep?"전체 완료":repCnt+"개 완료 · "+(stores.length-repCnt)+"개 미완료"}</div></div>
+            <div style={{display:"flex",gap:4}}>{stores.map(s=><div key={s.id} style={{width:9,height:9,borderRadius:"50%",background:cl[s.id]?.rep?"var(--green)":"var(--bg3)",transition:"background .3s"}}/>)}</div>
+          </div>
+          {!fDone?(
+            <button className="big green" onClick={()=>{const t=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});setFDone(true);setFTime(t);openRep(null);}}>
+              {allRep?"📩 대표님께 최종 보고":`📩 현재 상태로 보고 (${repCnt}/${stores.length})`}
+            </button>
+          ):(
+            <div style={{display:"flex",flexDirection:"column",gap:8}}>
+              <div style={{padding:"13px",borderRadius:12,background:"rgba(0,200,120,.08)",border:"1px solid rgba(0,200,120,.2)",color:"var(--green)",fontSize:13,fontWeight:700,textAlign:"center"}}>🎉 {fTime} 보고 완료</div>
+              <button onClick={()=>openRep(null)} style={{width:"100%",padding:"12px",borderRadius:12,border:"1px solid rgba(0,200,120,.2)",background:"rgba(0,200,120,.06)",color:"var(--green)",fontSize:13,fontWeight:700,cursor:"pointer"}}>📤 다시 보내기</button>
+            </div>
+          )}
+        </div>
+      </div>
+      <div style={{height:40}}/>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
